@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="sq">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kafshata Kitchen</title>
+<meta name="claude:search" content="Prototip i plotë i një faqeje për porosi ushqimi online, i ndërtuar si PWA, në shqip. Klienti shfleton menynë me filtra, shton artikuj në shportë, plotëson të dhënat e dërgesës dhe zgjedh pagesën; restoranti i merr porositë në një panel. Ka faqe Ballina, Menyja, Kategoritë, Rreth nesh, Blogu dhe Kontakti, me ilustrime ushqimi, butona të verdhë dhe sfond bezhë.">
+<meta name="theme-color" content="#b3261e">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Kafshata">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE  everyday food shop: warm, appetising, quick to scan, like the client's reference screens
+   IDEA   a restaurant counter: beige counter band, white plates (cards), mustard order buttons
+   PICTURE drawn food on white plates; the home hero stacks burger, pizza, shake and fries on a mustard disc
+   COLOUR  white plates on beige, ink near-black, mustard #ebc844 for every action, tomato red only for the logo and alerts
+   TYPE    DM Serif Display for titles (as in the reference), Inter for everything else
+   LAYOUT  header, beige title band, filters left + 4-up grid; stacks to filters-in-drawer and 2-up cards on phones */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#15130f);--band:light-dark(#f4f1ea,#1d1a15);--surf:light-dark(#fff,#24201a);--ink:light-dark(#1c1a17,#f3efe7);--mut:light-dark(#6f6a61,#aaa397);--line:light-dark(#e8e2d7,#3a342b);--yel:#ebc844;--yelh:#e0b92c;--red:light-dark(#b3261e,#ef6a5f);--grn:light-dark(#2f7a24,#7cc46a);--sh:0 1px 2px rgb(0 0 0/.05),0 4px 14px rgb(0 0 0/.05)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0;line-height:1.1;letter-spacing:-.01em}
+h1,h2{font-family:"DM Serif Display",Georgia,serif;font-weight:400;text-wrap:balance}
+h1{font-size:clamp(34px,4.6vw,50px)}
+h2{font-size:clamp(26px,3vw,34px)}
+h3{font-size:16px;font-weight:700}
+p{margin:0}
+a{color:inherit}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+svg{display:block}
+img{max-width:100%}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:max(16px,3vw)}
+.band{background:var(--band);padding-block:clamp(28px,4vw,56px)}
+.sec{padding-block:clamp(32px,5vw,64px)}
+.mut{color:var(--mut)}
+.small{font-size:14px}
+.nw{white-space:nowrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 24px;border-radius:999px;border:0;background:var(--yel);color:#1c1a17;font-weight:600;text-decoration:none;transition:background .15s}
+.btn:hover{background:var(--yelh)}
+.btn.ghost{background:transparent;border:1.5px solid var(--line);color:var(--ink)}
+.btn.ghost:hover{border-color:var(--ink)}
+.btn.block{width:100%}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+:focus-visible{outline:3px solid #2b6cd4;outline-offset:2px}
+.ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* header */
+header{position:sticky;top:0;z-index:30;background:var(--bg);border-bottom:1px solid var(--line)}
+.hd{display:flex;align-items:center;gap:20px;height:72px}
+.logo{display:flex;align-items:center;gap:9px;text-decoration:none;color:var(--red);font:400 27px/1 "DM Serif Display",Georgia,serif}
+.logo small{display:block;font:700 9px/1 Inter,sans-serif;letter-spacing:.2em;color:var(--ink);margin-top:3px}
+nav.main{display:flex;gap:4px;margin-inline:auto}
+nav.main a{padding:10px 12px;border-radius:8px;text-decoration:none;color:var(--mut);font-size:15px}
+nav.main a.on,nav.main a:hover{color:var(--ink);font-weight:600}
+.tools{display:flex;align-items:center;gap:8px}
+.ib{position:relative;width:44px;height:44px;border-radius:50%;border:0;background:var(--band);display:grid;place-items:center;text-decoration:none}
+.ib .n{position:absolute;top:2px;right:0;min-width:19px;height:19px;padding:0 5px;border-radius:10px;background:var(--yel);color:#1c1a17;font:700 11px/19px Inter,sans-serif;text-align:center}
+.burger{display:none}
+@media(max-width:1020px){nav.main{position:fixed;inset:72px 0 auto 0;flex-direction:column;background:var(--bg);padding:12px 16px 20px;border-bottom:1px solid var(--line);display:none}nav.main.open{display:flex}nav.main a{font-size:17px;padding:12px}.burger{display:grid}.hd .btn.order{display:none}.tools{margin-left:auto}}
+@media(max-width:420px){.ib.srch{display:none}}
+/* views */
+.view{display:none}.view.on{display:block}
+.crumb{font-size:14px;color:var(--mut);margin-bottom:14px}
+.crumb a{text-decoration:none}.crumb b{color:var(--ink);font-weight:600}
+.titlebar{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:20px}
+.titlebar p{color:var(--mut);margin-top:8px}
+.search{display:flex;align-items:center;gap:8px;background:var(--surf);border-radius:999px;padding:6px 6px 6px 18px;box-shadow:var(--sh);width:min(100%,420px)}
+.search input{flex:1;border:0;background:transparent;font-size:16px;min-height:40px;outline:0}
+.search .btn{min-height:40px;padding:0 20px}
+/* cards */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));gap:18px}
+.card{position:relative;background:var(--surf);border:1px solid var(--line);border-radius:16px;padding:12px 14px 14px;display:flex;flex-direction:column;box-shadow:var(--sh)}
+.thumb{border:0;background:transparent;padding:0;aspect-ratio:5/4;width:100%}
+.thumb svg{width:100%;height:100%;transition:transform .25s}
+.card:hover .thumb svg{transform:scale(1.05)}
+.card h3{margin-top:6px}
+.card h3 button{border:0;background:none;padding:0;text-align:left;font-weight:700}
+.desc{font-size:13px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.meta{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--mut);margin-top:8px}
+.meta span{display:flex;align-items:center;gap:4px;white-space:nowrap}
+.meta b{color:var(--ink)}
+.meta svg{width:15px;height:15px}
+.star{fill:var(--yel);stroke:none}
+.buy{display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:10px}
+.price{font-weight:700;font-size:18px;white-space:nowrap}
+.add{width:40px;height:40px;border-radius:50%;border:0;background:var(--yel);color:#1c1a17;display:grid;place-items:center}
+.add:hover{background:var(--yelh)}
+.fav{position:absolute;top:10px;right:10px;z-index:2;width:36px;height:36px;border:0;border-radius:50%;background:transparent;display:grid;place-items:center}
+.fav.on svg{fill:var(--yel);stroke:var(--yel)}
+.badge{position:absolute;top:12px;left:12px;z-index:2;background:var(--yel);color:#1c1a17;font:700 11px/1 Inter,sans-serif;padding:6px 10px;border-radius:999px}
+.soldout{position:absolute;inset:auto 12px 64px;background:var(--ink);color:var(--bg);font-size:12px;text-align:center;border-radius:8px;padding:4px}
+.card.off .thumb{opacity:.45}
+/* menu layout */
+.menu{display:grid;grid-template-columns:260px minmax(0,1fr);gap:28px;align-items:start}
+.filters{background:var(--surf);border:1px solid var(--line);border-radius:16px;padding:20px;position:sticky;top:88px;max-height:calc(100vh - 100px);overflow:auto}
+.fh{display:flex;justify-content:space-between;align-items:center;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.fh h2{font-size:22px}
+.link{border:0;background:none;color:var(--mut);font-size:14px;text-decoration:underline;padding:6px}
+.fg{padding:16px 0;border-bottom:1px solid var(--line)}
+.fg:last-of-type{border:0}
+.fg h3{font-size:14px;margin-bottom:8px}
+.chk{display:flex;align-items:center;gap:10px;min-height:34px;font-size:14px;cursor:pointer}
+.chk input{width:18px;height:18px;accent-color:var(--yel);margin:0}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{min-height:38px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--surf);font-size:14px}
+.seg button.on{background:var(--yel);border-color:var(--yel);color:#1c1a17;font-weight:600}
+.range{position:relative;height:30px}
+.range input{position:absolute;inset:0;width:100%;margin:0;background:none;pointer-events:none;-webkit-appearance:none;appearance:none}
+.range input::-webkit-slider-thumb{pointer-events:auto;-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:var(--surf);border:2px solid var(--ink);cursor:pointer}
+.range input::-moz-range-thumb{pointer-events:auto;width:16px;height:16px;border-radius:50%;background:var(--surf);border:2px solid var(--ink);cursor:pointer}
+.range .tr{position:absolute;left:0;right:0;top:13px;height:4px;border-radius:2px;background:var(--line)}
+.range .fill{position:absolute;top:13px;height:4px;background:var(--yel);border-radius:2px}
+.rl{display:flex;justify-content:space-between;font-size:13px;color:var(--mut)}
+.bar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}
+.bar b{font-size:16px}
+select{min-height:44px;border:1px solid var(--line);border-radius:999px;background:var(--surf);padding:0 16px;font-size:15px}
+.fbtn{display:none}
+.pager{display:flex;justify-content:center;gap:8px;margin-top:32px;flex-wrap:wrap}
+.pager button{width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--surf)}
+.pager button.on{background:var(--yel);border-color:var(--yel);color:#1c1a17;font-weight:700}
+.empty{text-align:center;padding:48px 16px;border:1.5px dashed var(--line);border-radius:16px}
+.empty p{margin:8px 0 18px;color:var(--mut)}
+@media(max-width:900px){.menu{grid-template-columns:minmax(0,1fr)}.filters{display:none;position:fixed;inset:0;z-index:50;border-radius:0;max-height:none;top:0}.filters.open{display:block}.fbtn{display:inline-flex}}
+@media(max-width:600px){.grid.cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.card{padding:8px 10px 10px}.card h3{font-size:14px}.meta span:last-child{display:none}.price{font-size:16px}.add{width:36px;height:36px}}
+/* home */
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:24px;align-items:center}
+.hero p.lead{font-size:18px;color:var(--mut);margin:16px 0 24px;max-width:34em}
+.hero .acts{display:flex;flex-wrap:wrap;gap:10px}
+.facts{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:26px;font-size:14px}
+.facts span{display:flex;align-items:center;gap:6px}
+.facts svg{color:var(--red)}
+.hero .pic svg{width:100%;height:auto;max-height:440px}
+@media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}.hero .pic{order:-1;max-width:420px;margin:0 auto}}
+.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:900px){.four{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:12px}
+.cat{border:1px solid var(--line);background:var(--surf);border-radius:16px;padding:10px 8px 12px;text-align:center;font-weight:600;font-size:14px}
+.cat svg{width:100%;aspect-ratio:5/4;height:auto}
+.cat small{display:block;color:var(--mut);font-weight:400;font-size:13px}
+.cat:hover{border-color:var(--yel)}
+.sh{display:flex;justify-content:space-between;align-items:end;gap:16px;margin-bottom:20px}
+.sh a{font-weight:600;font-size:15px;white-space:nowrap}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.step{background:var(--surf);border-radius:16px;padding:22px;border:1px solid var(--line)}
+.step .ico{width:52px;height:52px;border-radius:14px;background:var(--yel);color:#1c1a17;display:grid;place-items:center;margin-bottom:14px}
+.step p{color:var(--mut);margin-top:6px;font-size:15px}
+@media(max-width:700px){.steps{grid-template-columns:minmax(0,1fr)}}
+.promo{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px}
+.pbox{border-radius:20px;padding:28px;display:flex;flex-direction:column;gap:12px;justify-content:center}
+.pbox.y{background:var(--yel);color:#1c1a17}
+.pbox.r{background:#b3261e;color:#fff}
+.code{display:inline-flex;gap:10px;align-items:center;font:700 18px/1 Inter,sans-serif;background:#fff;color:#1c1a17;border:2px dashed #1c1a17;border-radius:10px;padding:10px 14px;width:max-content;max-width:100%}
+.code button{border:0;background:#1c1a17;color:#fff;border-radius:8px;padding:6px 10px;font-size:13px}
+.pbox.r .btn{background:#fff;width:max-content}
+@media(max-width:760px){.promo{grid-template-columns:minmax(0,1fr)}}
+.posts{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:18px}
+.post{background:var(--surf);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;text-align:left;padding:0}
+.post .cv{aspect-ratio:16/10;display:grid;place-items:center}
+.post .cv svg{width:72%;height:auto}
+.post .tx{padding:16px 18px 20px}
+.post h3{font-size:18px;margin:6px 0}
+.post p{font-size:14px;color:var(--mut)}
+.feat{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);border-radius:20px;overflow:hidden;border:1px solid var(--line);background:var(--surf);margin-bottom:24px;text-align:left;padding:0;width:100%}
+.feat .cv{min-height:280px;display:grid;place-items:center}
+.feat .cv svg{width:70%}
+.feat .tx{padding:28px;align-self:center}
+.feat h2{margin:8px 0 12px}
+@media(max-width:760px){.feat{grid-template-columns:minmax(0,1fr)}.feat .cv{min-height:200px}}
+.tag{font-size:13px;font-weight:600;color:var(--red)}
+/* cart + checkout */
+.co{display:grid;grid-template-columns:minmax(0,1fr) 370px;gap:28px;align-items:start}
+@media(max-width:900px){.co{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--surf);border:1px solid var(--line);border-radius:16px;padding:22px}
+.panel+.panel{margin-top:16px}
+.panel h2{font-size:24px;margin-bottom:14px}
+.sum{position:sticky;top:88px}
+.line{display:grid;grid-template-columns:84px minmax(0,1fr) auto;gap:14px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
+.line:last-child{border:0}
+.line .th{width:84px;height:68px;background:var(--band);border-radius:12px}
+.line .opt-t{font-size:13px;color:var(--mut)}
+.qty{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:999px;margin-top:8px}
+.qty button{width:36px;height:36px;border:0;background:none;border-radius:50%;display:grid;place-items:center}
+.qty span{min-width:24px;text-align:center;font-weight:600}
+.rm{border:0;background:none;color:var(--mut);font-size:13px;text-decoration:underline;margin-left:10px}
+.row{display:flex;justify-content:space-between;gap:12px;padding:6px 0;font-size:15px}
+.row.tot{font-weight:700;font-size:19px;border-top:1px solid var(--line);margin-top:8px;padding-top:14px}
+.row.disc{color:var(--grn)}
+.mini{display:flex;justify-content:space-between;gap:10px;font-size:14px;padding:5px 0}
+.prow{display:flex;gap:8px;margin-top:12px}
+.prow input{flex:1}
+.note{font-size:13px;color:var(--mut);margin-top:10px}
+.warn{background:light-dark(#fdf1d4,#3a2f12);border-radius:10px;padding:10px 12px;font-size:14px;margin-top:12px}
+.stepper{display:flex;gap:6px;margin-bottom:22px;flex-wrap:wrap}
+.stepper span{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mut);padding-right:12px}
+.stepper i{font-style:normal;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;border:1.5px solid var(--line);font-weight:700;font-size:13px}
+.stepper .on{color:var(--ink);font-weight:600}.stepper .on i{background:var(--yel);border-color:var(--yel);color:#1c1a17}
+.stepper .ok i{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.f2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@media(max-width:560px){.f2{grid-template-columns:minmax(0,1fr)}}
+.fld{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600}
+.fld input,.fld select,.fld textarea,.prow input{min-height:46px;border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:10px 14px;font-size:16px;font-weight:400;width:100%}
+.fld textarea{min-height:80px;resize:vertical}
+.fld.bad input,.fld.bad select{border-color:var(--red)}
+.err{color:var(--red);font-size:13px;font-weight:500;display:none}
+.fld.bad .err{display:block}
+.opts{display:grid;gap:10px}
+.opts.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:560px){.opts.two{grid-template-columns:minmax(0,1fr)}}
+.opt{position:relative;display:flex;gap:12px;align-items:flex-start;border:1.5px solid var(--line);border-radius:14px;padding:14px 16px;cursor:pointer}
+.opt input{position:absolute;opacity:0}
+.opt:has(input:checked){border-color:var(--yel);background:light-dark(#fdf8e4,#2c2615)}
+.opt:has(input:focus-visible){outline:3px solid #2b6cd4}
+.opt b{display:block;font-size:15px}
+.opt small{color:var(--mut);font-size:13px}
+.opt .dot{flex:none;width:20px;height:20px;border-radius:50%;border:2px solid var(--line);margin-top:2px}
+.opt:has(input:checked) .dot{border:6px solid #1c1a17;background:#fff}
+.cardf{display:none;margin-top:14px;padding:16px;border-radius:12px;background:var(--band)}
+.cardf.on{display:block}
+.sp{display:inline-block;width:18px;height:18px;border:3px solid rgb(0 0 0/.2);border-top-color:#1c1a17;border-radius:50%;animation:r .8s linear infinite}
+@keyframes r{to{transform:rotate(360deg)}}
+/* tracking */
+.tl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:22px 0}
+.tl div{text-align:center;font-size:14px;color:var(--mut)}
+.tl div::before{content:"";display:block;height:8px;border-radius:4px;background:var(--line);margin-bottom:10px}
+.tl .ok{color:var(--ink);font-weight:600}.tl .ok::before{background:var(--yel)}
+.tl .cur::before{background:linear-gradient(90deg,var(--yel),var(--line));background-size:200% 100%;animation:pulse 1.6s linear infinite}
+@keyframes pulse{from{background-position:100% 0}to{background-position:-100% 0}}
+.who{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+@media(max-width:640px){.who{grid-template-columns:minmax(0,1fr)}.tl{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.who h3{font-size:14px;color:var(--mut);font-weight:600;margin-bottom:6px}
+/* admin */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:14px;margin:22px 0}
+.kpi{background:var(--surf);border:1px solid var(--line);border-radius:14px;padding:16px}
+.kpi b{display:block;font-size:clamp(24px,3vw,30px);font-weight:700}
+.kpi span{font-size:14px;color:var(--mut)}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:16px}
+.tabs button{flex:none;min-height:42px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--surf);font-size:14px}
+.tabs button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.ords{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:16px}
+.ord{background:var(--surf);border:1px solid var(--line);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:12px}
+.ord.new{border-color:var(--yel);box-shadow:0 0 0 3px color-mix(in srgb,var(--yel) 35%,transparent)}
+.oh{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.oh b{font-size:18px}
+.pill{display:inline-block;font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;background:var(--band);white-space:nowrap}
+.pill.paid{background:light-dark(#dff1d8,#1f3a19);color:var(--grn)}
+.pill.cash{background:light-dark(#fdf1d4,#3a2f12)}
+.ord ul{margin:0;padding:0;list-style:none;font-size:14px;border-top:1px dashed var(--line);border-bottom:1px dashed var(--line);padding-block:8px}
+.ord li{display:flex;justify-content:space-between;gap:10px;padding:3px 0}
+.ord .ac{display:flex;gap:8px;flex-wrap:wrap}
+.ord .ac .btn{min-height:42px;padding:0 16px;flex:1}
+.cust{font-size:14px;line-height:1.5}
+.cust a{font-weight:600}
+details.av{margin-top:28px}
+details.av summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+.avl{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:4px 18px;margin-top:8px}
+/* about / contact */
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:center}
+@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
+.prose p{margin-bottom:14px;font-size:17px;max-width:38em}
+.vals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+@media(max-width:700px){.vals{grid-template-columns:minmax(0,1fr)}}
+table{border-collapse:collapse;width:100%}
+td{padding:10px 0;border-bottom:1px solid var(--line)}
+td:last-child{text-align:right;white-space:nowrap}
+.info{display:flex;gap:14px;align-items:flex-start;padding:14px 0;border-bottom:1px solid var(--line)}
+.info .ico{flex:none;width:44px;height:44px;border-radius:12px;background:var(--yel);color:#1c1a17;display:grid;place-items:center}
+.ok-msg{display:none;background:light-dark(#dff1d8,#1f3a19);color:var(--grn);border-radius:12px;padding:14px;margin-top:14px;font-weight:500}
+.ok-msg.on{display:block}
+details.faq{border-bottom:1px solid var(--line);padding:10px 0}
+details.faq summary{cursor:pointer;font-weight:600;min-height:40px;display:flex;align-items:center}
+details.faq p{color:var(--mut);padding-bottom:8px}
+/* footer */
+footer{background:var(--band);margin-top:0}
+.ft{display:grid;grid-template-columns:1.4fr repeat(4,minmax(0,1fr));gap:24px;padding-block:48px 32px}
+.ft h4{margin:0 0 12px;font-size:15px}
+.ft a{display:block;text-decoration:none;color:var(--mut);font-size:14px;padding:4px 0}
+.ft a:hover{color:var(--ink)}
+.ft a.logo{display:flex;font-size:27px;color:var(--red);padding:0}
+.fb{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;border-top:1px solid var(--line);padding-block:20px;font-size:13px;color:var(--mut)}
+.soc{display:flex;gap:10px}
+.soc a{width:44px;height:44px;border-radius:50%;background:var(--surf);display:grid;place-items:center;color:var(--ink)}
+@media(max-width:860px){.ft{grid-template-columns:repeat(2,minmax(0,1fr))}.ft>div:first-child{grid-column:1/-1}}
+/* dialog + toast */
+dialog{border:0;border-radius:20px;padding:0;width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 24px);background:var(--surf);color:var(--ink);box-shadow:0 20px 60px rgb(0 0 0/.3)}
+dialog::backdrop{background:rgb(20 16 10/.55)}
+.dl{padding:22px;overflow:auto}
+.dl .art{background:var(--band);border-radius:16px;aspect-ratio:16/10;display:grid;place-items:center}
+.dl .art svg{width:70%;height:100%}
+.x{position:absolute;top:12px;right:12px;z-index:3;width:44px;height:44px;border-radius:50%;border:0;background:var(--surf);display:grid;place-items:center;box-shadow:var(--sh)}
+.dl h2{margin:16px 0 6px}
+.dl h3{margin:18px 0 8px;font-size:15px}
+.dl .foot{display:flex;gap:12px;align-items:center;margin-top:20px;position:sticky;bottom:-22px;background:var(--surf);padding:12px 0}
+.dl .foot .btn{flex:1}
+.dl article p{margin-bottom:12px;color:var(--ink)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,140%);z-index:60;background:var(--ink);color:var(--bg);padding:10px 10px 10px 18px;border-radius:999px;display:flex;gap:14px;align-items:center;transition:transform .25s;font-size:15px;max-width:calc(100vw - 24px)}
+.toast.on{transform:translate(-50%,0)}
+.toast a{background:var(--yel);color:#1c1a17;border-radius:999px;padding:8px 14px;text-decoration:none;font-weight:600;white-space:nowrap}
+.sample{font-size:13px;color:var(--mut);margin-top:14px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap hd">
+    <a class="logo" href="#home" aria-label="Kafshata, ballina"><svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="16" fill="#ebc844"/><circle cx="33" cy="12" r="5" fill="var(--bg)"/><circle cx="32" cy="21" r="4.5" fill="var(--bg)"/><path d="M10 13q4-5 9-5" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round" opacity=".7"/></svg><span>Kafshata<small>KITCHEN</small></span></a>
+    <nav class="main" id="nav">
+      <a href="#home">Ballina</a><a href="#menu">Menyja</a><a href="#categories">Kategoritë</a><a href="#about">Rreth nesh</a><a href="#blog">Blogu</a><a href="#contact">Kontakti</a>
+    </nav>
+    <div class="tools">
+      <button class="ib srch" id="srchBtn" aria-label="Kërko"><svg class="ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></button>
+      <a class="ib" href="#track" aria-label="Porositë e mia"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg></a>
+      <a class="ib" href="#cart" aria-label="Shporta"><svg class="ic" viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span class="n" id="cartN">0</span></a>
+      <button class="ib burger" id="burger" aria-label="Menyja e navigimit" aria-expanded="false"><svg class="ic" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+      <a class="btn order" href="#menu">Porosit tani</a>
+    </div>
+  </div>
+</header>
+
+<main>
+<!-- HOME -->
+<section class="view" id="v-home">
+  <div class="band"><div class="wrap hero">
+    <div>
+      <h1>Ushqim i freskët, i sjellë te dera jote</h1>
+      <p class="lead">Burger, pica, qebapa dhe ëmbëlsira, të gatuara me porosi. Porosit online, paguaj si të duash dhe ndiqe porosinë deri te dera.</p>
+      <div class="acts"><a class="btn" href="#menu">Shiko menynë</a><a class="btn ghost" href="#how">Si funksionon</a></div>
+      <div class="facts">
+        <span><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Dërgesë 25–40 min</span>
+        <span><svg class="ic" viewBox="0 0 24 24"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg>Falas mbi 15 €</span>
+        <span><svg class="ic" viewBox="0 0 24 24"><path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>Prishtinë dhe rrethina</span>
+      </div>
+    </div>
+    <div class="pic" id="heroPic"></div>
+  </div></div>
+  <div class="wrap sec">
+    <div class="sh"><h2>Zgjidh kategorinë</h2><a href="#categories">Të gjitha kategoritë</a></div>
+    <div class="cats" id="homeCats"></div>
+  </div>
+  <div class="band"><div class="wrap">
+    <div class="sh"><h2>Më të porositurat këtë javë</h2><a href="#menu">Menyja e plotë</a></div>
+    <div class="grid cards four" id="best"></div>
+  </div></div>
+  <div class="wrap sec" id="how">
+    <div class="sh"><h2>Si funksionon porosia</h2></div>
+    <div class="steps">
+      <div class="step"><div class="ico"><svg class="ic" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg></div><h3>Zgjidh nga menyja</h3><p>Filtro sipas kategorisë, çmimit ose dietës dhe shto në shportë me një prekje.</p></div>
+      <div class="step"><div class="ico"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/></svg></div><h3>Plotëso adresën dhe paguaj</h3><p>Dërgesë ose merr vetë. Paguaj me para në dorë, me POS në derë ose me kartelë online.</p></div>
+      <div class="step"><div class="ico"><svg class="ic" viewBox="0 0 24 24"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg></div><h3>Ndiq porosinë</h3><p>Restoranti e pranon në panelin e vet dhe ti e sheh statusin live: përgatitje, në rrugë, dorëzuar.</p></div>
+    </div>
+  </div>
+  <div class="wrap" style="padding-bottom:clamp(32px,5vw,64px)">
+    <div class="promo">
+      <div class="pbox y"><h2>10% zbritje në porosinë e parë</h2><p>Shkruaje kodin në shportë. Vlen për porosi online, dërgesë ose marrje.</p><span class="code">MIRESEVINI10 <button data-copy="MIRESEVINI10">Kopjo</button></span></div>
+      <div class="pbox r"><h2>Kafshata në telefon</h2><p>Instaloje direkt nga shfletuesi, pa App Store. Hapet si aplikacion dhe punon edhe me internet të dobët.</p><button class="btn" id="installBtn">Instalo aplikacionin</button></div>
+    </div>
+  </div>
+  <div class="band"><div class="wrap">
+    <div class="sh"><h2>Nga blogu</h2><a href="#blog">Të gjitha shkrimet</a></div>
+    <div class="posts" id="homePosts"></div>
+  </div></div>
+  <div class="wrap sec" id="homeRecent"></div>
+</section>
+
+<!-- MENU -->
+<section class="view" id="v-menu">
+  <div class="band"><div class="wrap">
+    <div class="crumb"><a href="#home">Ballina</a> / <b>Menyja e plotë</b></div>
+    <div class="titlebar"><div><h1>Menyja e plotë</h1><p id="menuSub"></p></div>
+      <form class="search" id="srchForm" role="search"><svg class="ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="q" type="search" placeholder="Kërko burger, pica, pije…" aria-label="Kërko në meny"><button class="btn">Kërko</button></form>
+    </div>
+  </div></div>
+  <div class="wrap sec menu">
+    <aside class="filters" id="fp" aria-label="Filtrat"></aside>
+    <div>
+      <div class="bar"><b id="cnt"></b><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn ghost fbtn" id="fOpen">Filtrat</button><select id="sort" aria-label="Rendit"><option value="pop">Renditja: Më të popullarat</option><option value="asc">Çmimi: nga më i ulëti</option><option value="desc">Çmimi: nga më i larti</option><option value="rate">Vlerësimi më i lartë</option><option value="fast">Më të shpejtat</option></select></div></div>
+      <div class="grid cards" id="mgrid"></div>
+      <div class="pager" id="pager"></div>
+    </div>
+  </div>
+  <div class="band" id="recentBand"><div class="wrap" id="menuRecent"></div></div>
+</section>
+
+<!-- CATEGORIES -->
+<section class="view" id="v-categories">
+  <div class="band"><div class="wrap"><div class="crumb"><a href="#home">Ballina</a> / <b>Kategoritë</b></div><h1>Kategoritë</h1><p class="mut" style="margin-top:8px">Nëntë kategori, nga mëngjesi deri natën vonë. Zgjidh një për të parë artikujt.</p></div></div>
+  <div class="wrap sec"><div class="cats" id="allCats" style="grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:18px"></div></div>
+</section>
+
+<!-- ABOUT -->
+<section class="view" id="v-about">
+  <div class="band"><div class="wrap two">
+    <div><div class="crumb"><a href="#home">Ballina</a> / <b>Rreth nesh</b></div><h1>Një kuzhinë e vogël me skarë të madhe</h1>
+      <div class="prose" style="margin-top:18px"><p>Kafshata nisi si një qebaptore me gjashtë tavolina. Sot gatuajmë burger, pica në furrë druri dhe pjata tradicionale për lagjen tonë dhe për zyrat përreth.</p><p>Çdo porosi gatuhet kur e merr kuzhina. Mishin e bluajmë vetë çdo mëngjes, brumi i picës pushon 48 orë, dhe perimet vijnë nga fermerë të rajonit.</p></div></div>
+    <div class="pic" id="aboutPic"></div>
+  </div></div>
+  <div class="wrap sec">
+    <h2 style="margin-bottom:20px">Çfarë na udhëheq</h2>
+    <div class="vals">
+      <div class="step"><div class="ico"><svg class="ic" viewBox="0 0 24 24"><path d="M12 21c-5-3-8-7-8-12a8 8 0 0 1 16 0c0 5-3 9-8 12z"/><path d="M12 9v12"/></svg></div><h3>Përbërës vendorë</h3><p>Mish nga thertore lokale, djathë dhe kajmak nga bulmetore të rajonit.</p></div>
+      <div class="step"><div class="ico"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div><h3>Gatuar me porosi</h3><p>Asgjë e parapërgatitur nën llambë. Koha e përgatitjes shfaqet te çdo artikull.</p></div>
+      <div class="step"><div class="ico"><svg class="ic" viewBox="0 0 24 24"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg></div><h3>Dërgesë me korrierët tanë</h3><p>Korrierë të punësuar nga ne, me çanta termike, brenda zonës sonë.</p></div>
+    </div>
+  </div>
+  <div class="band"><div class="wrap two" style="align-items:start">
+    <div><h2>Orari</h2><table style="margin-top:14px"><tr><td>E hënë – E enjte</td><td>10:00 – 23:00</td></tr><tr><td>E premte – E shtunë</td><td>10:00 – 00:00</td></tr><tr><td>E diel</td><td>12:00 – 22:00</td></tr><tr><td>Dërgesa</td><td>deri 30 min para mbylljes</td></tr></table></div>
+    <div><h2>Puno me ne</h2><p class="prose" style="margin-top:14px">Kërkojmë kuzhinierë dhe korrierë me orar fleksibël. Na shkruaj nga faqja e kontaktit dhe trego pak për veten.</p><a class="btn" href="#contact" style="margin-top:8px">Na kontakto</a></div>
+  </div></div>
+</section>
+
+<!-- BLOG -->
+<section class="view" id="v-blog">
+  <div class="band"><div class="wrap"><div class="crumb"><a href="#home">Ballina</a> / <b>Blogu</b></div><h1>Blogu i kuzhinës</h1><p class="mut" style="margin-top:8px">Receta, histori nga skara dhe lajme për menynë.</p></div></div>
+  <div class="wrap sec"><div id="blogFeat"></div><div class="posts" id="blogList"></div></div>
+</section>
+
+<!-- CONTACT -->
+<section class="view" id="v-contact">
+  <div class="band"><div class="wrap"><div class="crumb"><a href="#home">Ballina</a> / <b>Kontakti</b></div><h1>Na kontakto</h1><p class="mut" style="margin-top:8px">Për porosi të mëdha, evente ose ankesa, përgjigjemi brenda ditës.</p></div></div>
+  <div class="wrap sec two" style="align-items:start">
+    <form class="panel" id="cForm" novalidate>
+      <h2>Dërgo mesazh</h2>
+      <div class="f2"><label class="fld" id="cf-n">Emri<input id="c-name" autocomplete="name"><span class="err">Shkruaj emrin.</span></label><label class="fld" id="cf-p">Telefoni ose email<input id="c-ph" autocomplete="tel"><span class="err">Na duhet një mënyrë për t'u përgjigjur.</span></label></div>
+      <label class="fld" style="margin-top:14px">Tema<select id="c-top"><option>Pyetje për porosinë</option><option>Porosi për event ose zyrë</option><option>Ankesë</option><option>Punësim</option><option>Tjetër</option></select></label>
+      <label class="fld" id="cf-m" style="margin-top:14px">Mesazhi<textarea id="c-msg" rows="5"></textarea><span class="err">Shkruaj mesazhin.</span></label>
+      <button class="btn" style="margin-top:16px">Dërgo mesazhin</button>
+      <div class="ok-msg" id="cOk">Faleminderit! Mesazhi u regjistrua në prototip. Në versionin live shkon direkt në email-in e restorantit.</div>
+    </form>
+    <div>
+      <div class="info"><div class="ico"><svg class="ic" viewBox="0 0 24 24"><path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></div><div><b>Adresa</b><p class="mut">Rr. Nëna Terezë 10, 10000 Prishtinë</p><a href="https://www.google.com/maps/search/?api=1&query=Prishtina" target="_blank" rel="noopener">Hape në Google Maps</a></div></div>
+      <div class="info"><div class="ico"><svg class="ic" viewBox="0 0 24 24"><path d="M5 4h4l2 5-3 2a11 11 0 0 0 5 5l2-3 5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg></div><div><b>Telefoni</b><p class="mut"><a href="tel:+38344123456">+383 44 123 456</a> (10:00–23:00)</p></div></div>
+      <div class="info"><div class="ico"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></div><div><b>Email</b><p class="mut">porosi@kafshata.example</p></div></div>
+      <h2 style="margin:28px 0 8px;font-size:24px">Pyetje të shpeshta</h2>
+      <details class="faq"><summary>Ku dërgoni?</summary><p>Prishtinë, Fushë Kosovë dhe Graçanicë. Porosia minimale për dërgesë është 6 €; mbi 15 € dërgesa është falas.</p></details>
+      <details class="faq"><summary>Si mund të paguaj?</summary><p>Me para në dorë, me POS kur vjen korrieri, ose me kartelë online gjatë porosisë.</p></details>
+      <details class="faq"><summary>A mund ta planifikoj porosinë për më vonë?</summary><p>Po. Në hapin e detajeve zgjidh "Planifiko" dhe orën që të përshtatet sot.</p></details>
+      <details class="faq"><summary>Kam alergji. Çfarë bëj?</summary><p>Shkruaje te shënimi i artikullit ose na telefono para porosisë. Çdo artikull ka etiketat vegjetariane, vegane dhe pa gluten.</p></details>
+    </div>
+  </div>
+</section>
+
+<!-- CART -->
+<section class="view" id="v-cart">
+  <div class="band"><div class="wrap"><div class="crumb"><a href="#menu">Menyja</a> / <b>Shporta</b></div><h1>Shporta jote</h1></div></div>
+  <div class="wrap sec" id="cartBody"></div>
+</section>
+
+<!-- CHECKOUT -->
+<section class="view" id="v-checkout">
+  <div class="band"><div class="wrap"><div class="crumb"><a href="#cart">Shporta</a> / <b>Detajet dhe pagesa</b></div><h1>Përfundo porosinë</h1></div></div>
+  <div class="wrap sec">
+    <div class="stepper"><span class="ok"><i>✓</i>Shporta</span><span class="on"><i>2</i>Detajet</span><span class="on"><i>3</i>Pagesa</span><span><i>4</i>Konfirmimi</span></div>
+    <form class="co" id="coForm" novalidate>
+      <div>
+        <div class="panel"><h2>Kush porosit</h2>
+          <div class="f2"><label class="fld" id="f-name">Emri dhe mbiemri<input id="k-name" autocomplete="name"><span class="err">Shkruaj emrin dhe mbiemrin.</span></label>
+          <label class="fld" id="f-phone">Telefoni<input id="k-phone" type="tel" autocomplete="tel" placeholder="+383 4x xxx xxx"><span class="err">Shkruaj një numër të vlefshëm.</span></label></div>
+          <label class="fld" style="margin-top:14px">Email (për faturën, opsionale)<input id="k-email" type="email" autocomplete="email"></label>
+        </div>
+        <div class="panel"><h2>Si e merr porosinë</h2>
+          <div class="opts two">
+            <label class="opt"><input type="radio" name="mode" value="delivery" checked><span class="dot"></span><span><b>Dërgesë në adresë</b><small>25–40 min · 1,50 € (falas mbi 15 €)</small></span></label>
+            <label class="opt"><input type="radio" name="mode" value="pickup"><span class="dot"></span><span><b>Merr vetë në lokal</b><small>Gati për 15–20 min · Rr. Nëna Terezë 10</small></span></label>
+          </div>
+          <div id="addrBox" style="margin-top:16px">
+            <div class="f2"><label class="fld">Qyteti<select id="k-city"><option>Prishtinë</option><option>Fushë Kosovë</option><option>Graçanicë</option></select></label>
+            <label class="fld" id="f-street">Rruga dhe numri<input id="k-street" autocomplete="street-address"><span class="err">Shkruaj adresën.</span></label></div>
+            <div class="f2" style="margin-top:14px"><label class="fld">Hyrja, kati, banesa<input id="k-flat" placeholder="p.sh. Hyrja B, kati 3"></label>
+            <label class="fld">Shënim për korrierin<input id="k-cnote" placeholder="p.sh. zilja nuk punon"></label></div>
+          </div>
+        </div>
+        <div class="panel"><h2>Kur</h2>
+          <div class="opts two">
+            <label class="opt"><input type="radio" name="when" value="asap" checked><span class="dot"></span><span><b>Sa më shpejt</b><small id="etaTxt">rreth 30–40 min</small></span></label>
+            <label class="opt"><input type="radio" name="when" value="later"><span class="dot"></span><span><b>Planifiko për më vonë</b><small>Zgjidh orën sot</small></span></label>
+          </div>
+          <label class="fld" id="slotBox" style="margin-top:14px;display:none">Ora<select id="k-slot"></select></label>
+        </div>
+        <div class="panel"><h2>Pagesa</h2>
+          <div class="opts">
+            <label class="opt"><input type="radio" name="pay" value="cash" checked><span class="dot"></span><span><b>Para në dorë në dorëzim</b><small>Paguan korrierit ose në arkë</small></span></label>
+            <label class="opt"><input type="radio" name="pay" value="pos"><span class="dot"></span><span><b>Kartelë me POS në derë</b><small>Korrieri sjell terminalin</small></span></label>
+            <label class="opt"><input type="radio" name="pay" value="card"><span class="dot"></span><span><b>Kartelë online (Visa, Mastercard)</b><small>Paguhet tani, me 3-D Secure të bankës</small></span></label>
+          </div>
+          <div class="cardf" id="cardF">
+            <label class="fld" id="f-cnum">Numri i kartelës<input id="k-cnum" inputmode="numeric" autocomplete="cc-number" placeholder="4242 4242 4242 4242"><span class="err">Numri i kartelës nuk është i vlefshëm.</span></label>
+            <div class="f2" style="margin-top:12px"><label class="fld" id="f-exp">Skadon (MM/VV)<input id="k-exp" inputmode="numeric" autocomplete="cc-exp" placeholder="12/28"><span class="err">Data nuk është e vlefshme.</span></label>
+            <label class="fld" id="f-cvc">CVC<input id="k-cvc" inputmode="numeric" autocomplete="cc-csc" placeholder="123"><span class="err">3 shifra.</span></label></div>
+            <p class="note">Modalitet testimi: asnjë pagesë reale. Përdor 4242 4242 4242 4242 për sukses ose 4000 0000 0000 0002 për refuzim.</p>
+          </div>
+          <label class="chk" id="f-terms" style="margin-top:16px"><input type="checkbox" id="k-terms"> Pranoj kushtet e shërbimit dhe politikën e privatësisë</label>
+          <p class="err" id="termsErr" style="margin-left:28px">Duhet të pranosh kushtet.</p>
+        </div>
+      </div>
+      <aside class="panel sum" id="coSum"></aside>
+    </form>
+  </div>
+</section>
+
+<!-- TRACK -->
+<section class="view" id="v-track">
+  <div class="band"><div class="wrap"><div class="crumb"><a href="#home">Ballina</a> / <b>Porositë e mia</b></div><h1 id="trTitle">Porositë e mia</h1></div></div>
+  <div class="wrap sec" id="trBody"></div>
+</section>
+
+<!-- ADMIN -->
+<section class="view" id="v-admin">
+  <div class="band"><div class="wrap"><div class="crumb"><b>Paneli i restorantit</b> · vetëm për stafin</div>
+    <div class="titlebar"><div><h1>Porositë</h1><p>Porositë e reja shfaqen këtu menjëherë. Prano, përgatit, dërgo.</p></div><button class="btn ghost" id="resetDemo">Rivendos të dhënat demo</button></div>
+  </div></div>
+  <div class="wrap" style="padding-bottom:56px">
+    <div class="kpis" id="kpis"></div>
+    <div class="tabs" id="otabs"></div>
+    <div class="ords" id="olist"></div>
+    <details class="av"><summary>Disponueshmëria e menysë (ndalo një artikull kur mbaron)</summary><div class="avl" id="avl"></div></details>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap ft">
+    <div><a class="logo" href="#home"><svg width="34" height="34" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="16" fill="#ebc844"/><circle cx="33" cy="12" r="5" fill="var(--band)"/><circle cx="32" cy="21" r="4.5" fill="var(--band)"/></svg><span>Kafshata<small>KITCHEN</small></span></a><p class="mut small" style="margin-top:12px;max-width:16em">Ushqim i freskët, dërgesë e shpejtë, çdo ditë.</p></div>
+    <div><h4>Kompania</h4><a href="#about">Rreth nesh</a><a href="#about">Karriera</a><a href="#blog">Blogu</a><a href="#contact">Për shtypin</a></div>
+    <div><h4>Eksploro</h4><a href="#menu">Menyja</a><a href="#categories">Kategoritë</a><a href="#menu" data-sortpop>Më të shiturat</a><a href="#home">Ofertat</a></div>
+    <div><h4>Ndihmë</h4><a href="#contact">Pyetje të shpeshta</a><a href="#track">Gjurmo porosinë</a><a href="#contact">Kthimet dhe ankesat</a><a href="#contact">Kontakti</a></div>
+    <div><h4>Ligjore</h4><a href="#contact">Politika e privatësisë</a><a href="#contact">Kushtet e shërbimit</a><a href="#contact">Cookies</a><a href="#admin">Hyrja e stafit</a></div>
+  </div>
+  <div class="wrap fb"><span>© 2026 Kafshata. Të gjitha të drejtat e rezervuara. Emri, adresa, çmimet dhe artikujt janë shembuj për prototipin.</span>
+    <div class="soc"><a href="https://instagram.com" target="_blank" rel="noopener" aria-label="Instagram"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".8" fill="currentColor"/></svg></a><a href="https://facebook.com" target="_blank" rel="noopener" aria-label="Facebook"><svg class="ic" viewBox="0 0 24 24"><path d="M14 8h3V4h-3a4 4 0 0 0-4 4v3H7v4h3v6h4v-6h3l1-4h-4V8z"/></svg></a><a href="https://tiktok.com" target="_blank" rel="noopener" aria-label="TikTok"><svg class="ic" viewBox="0 0 24 24"><path d="M14 3v11a4 4 0 1 1-4-4M14 3c0 3 2 5 5 5"/></svg></a></div>
+  </div>
+</footer>
+
+<dialog id="dlg"><button class="x" id="dlgX" aria-label="Mbyll"><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button><div class="dl" id="dlgB"></div></dialog>
+<div class="toast" id="toast" role="status"><span id="toastT"></span><a href="#cart">Shiko shportën</a></div>
+
+<script>
+{
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const ld=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}};
+const sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const eur=n=>n.toFixed(2).replace('.',',')+' €';
+const norm=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+const I={heart:'<svg class="ic" viewBox="0 0 24 24"><path d="M12 20s-8-5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 9c0 6-8 11-8 11z"/></svg>',star:'<svg class="star" width="15" height="15" viewBox="0 0 24 24"><path d="m12 2 3 7 7 .6-5.4 4.7 1.7 7.2L12 17.8 5.7 21.5l1.7-7.2L2 9.6 9 9z"/></svg>',clock:'<svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',plus:'<svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',minus:'<svg class="ic" viewBox="0 0 24 24"><path d="M5 12h14"/></svg>'};
+
+/* ---------- food drawings (viewBox 0 0 200 160) ---------- */
+const SH='<ellipse cx="100" cy="146" rx="64" ry="7" fill="#000" opacity=".13"/>';
+const A={
+burger(v){const pat=v==='chicken'?'<rect x="38" y="92" width="124" height="22" rx="11" fill="#c8812f"/><path d="M44 98h112" stroke="#e3a650" stroke-width="3" stroke-dasharray="6 5"/>':v==='veg'?'<rect x="40" y="94" width="120" height="20" rx="10" fill="#7a8f3a"/><path d="M50 100h100" stroke="#9db152" stroke-width="3" stroke-dasharray="4 6"/>':'<rect x="40" y="94" width="120" height="20" rx="10" fill="#5b2f1c"/>';
+ const dbl=v==='double'?'<rect x="40" y="76" width="120" height="18" rx="9" fill="#5b2f1c"/><path d="M40 76h120l-8 9-10-5-12 10-10-7-14 9-12-9-12 7-14-9-10 5z" fill="#f3b51b"/>':'';
+ const sesame=[[72,50],[92,42],[112,46],[128,56],[84,62],[106,60],[140,68],[64,68]].map(([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="3.5" ry="2" fill="#fff4dc"/>`).join('');
+ return SH+`<path d="M44 112h112q0 24-22 24H66q-22 0-22-24z" fill="#d48a3a"/>${pat}<path d="M40 94h120l-8 10-10-6-12 12-10-8-14 10-12-10-12 8-14-10-10 6z" fill="${v==='veg'?'#9dc85a':'#f3b51b'}"/>${dbl}<g transform="translate(0 ${v==='double'?-18:0})"><rect x="46" y="84" width="108" height="10" rx="5" fill="#d8412f"/><path d="M36 84q8-9 16 0t16 0 16 0 16 0 16 0 16 0 16 0 16 0v6H36z" fill="#6aa33a"/><path d="M40 82q0-50 60-50t60 50z" fill="#e3a24a"/><path d="M58 58q16-18 42-18" stroke="#f4c983" stroke-width="6" fill="none" stroke-linecap="round"/>${sesame}</g>`},
+pizza(v){const P=[[70,78],[100,70],[130,80],[84,100],[116,102],[100,88],[60,94],[140,94]];let t='';
+ if(v==='pep')t=P.map(([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="9" ry="6.5" fill="#a8281e"/><ellipse cx="${x-2}" cy="${y-2}" rx="3" ry="2" fill="#c8463a"/>`).join('');
+ if(v==='marg')t=P.slice(0,6).map(([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="8" ry="5.5" fill="#fffaf0"/><path d="M${x+6} ${y-8}q8-4 10 4q-8 3-10-4z" fill="#3f8a2e"/>`).join('');
+ if(v==='four')t=P.map(([x,y],i)=>`<ellipse cx="${x}" cy="${y}" rx="${6+i%3*2}" ry="4" fill="${['#fff3c4','#f7d27a','#fffdf5','#e8b85a'][i%4]}"/>`).join('');
+ if(v==='cap')t=P.map(([x,y],i)=>i%2?`<ellipse cx="${x}" cy="${y}" rx="8" ry="5" fill="#d98c8c"/>`:`<circle cx="${x}" cy="${y}" r="4.5" fill="#2c2a26"/><circle cx="${x}" cy="${y}" r="1.6" fill="#f2cf6a"/>`).join('')+'<path d="M90 82q6-9 12 0zM122 92q6-9 12 0z" fill="#a8896a"/>';
+ return SH+`<ellipse cx="100" cy="92" rx="78" ry="50" fill="#c9843a"/><ellipse cx="100" cy="88" rx="78" ry="50" fill="#e0a252"/><ellipse cx="100" cy="88" rx="66" ry="41" fill="#c4412c"/><ellipse cx="100" cy="88" rx="62" ry="38" fill="#f2c95e"/><path d="M100 50v76M38 88h124M57 61l86 54M143 61l-86 54" stroke="#d9a845" stroke-width="2" opacity=".7"/>${t}`},
+bucket(){const leg=(x,y,r)=>`<g transform="rotate(${r} ${x} ${y})"><rect x="${x-4}" y="${y-30}" width="8" height="22" rx="4" fill="#f3e6cf"/><ellipse cx="${x}" cy="${y}" rx="17" ry="14" fill="#b86d25"/><ellipse cx="${x-4}" cy="${y-4}" rx="7" ry="5" fill="#d9913f"/></g>`;
+ return SH+leg(78,58,-25)+leg(100,50,5)+leg(124,58,30)+leg(90,66,-5)+leg(114,68,15)+'<path d="M56 72h88l-10 70H66z" fill="#fff" stroke="#e5ded0"/><path d="M66 72h12l-1 70h-9zM94 72h12v70H94zM122 72h12l-2 70h-9z" fill="#c9302c"/><rect x="52" y="68" width="96" height="10" rx="4" fill="#f0e9dd"/><circle cx="100" cy="106" r="16" fill="#f3b51b"/><circle cx="100" cy="106" r="9" fill="#c9302c"/>'},
+cup(v){const c={coffee:'#7a4a2a',shake:'#5a3020',lemon:'#f4d23c',ayran:'#f8f5ee'}[v];
+ const top=v==='shake'||v==='coffee'?`<path d="M64 44q4-18 18-14q6-14 18-8q12-8 20 6q14-2 16 16z" fill="#fbf3e4"/>${v==='shake'?'<path d="M72 38q10 8 18-2t20 2 18-4" stroke="#5a3020" stroke-width="3" fill="none"/><circle cx="100" cy="20" r="6" fill="#c9302c"/>':''}`:'';
+ const ex=v==='lemon'?'<rect x="80" y="70" width="16" height="14" rx="3" fill="#fff" opacity=".7"/><rect x="100" y="90" width="15" height="13" rx="3" fill="#fff" opacity=".6"/><circle cx="128" cy="50" r="14" fill="#f9e27a" stroke="#e9b81c" stroke-width="3"/><path d="M128 36v28M114 50h28" stroke="#e9b81c" stroke-width="1.5"/>':'';
+ return SH+`<rect x="106" y="8" width="7" height="62" rx="3" fill="${v==='lemon'?'#3f8a2e':'#2c2a26'}" transform="rotate(14 110 40)"/><path d="M62 44h76l-9 98H71z" fill="#fff" opacity=".6" stroke="#ddd5c6"/><path d="M65 56h70l-8 86H73z" fill="${c}" ${v==='ayran'?'stroke="#e2dccd"':''}/><path d="M77 62l5 72" stroke="#fff" stroke-width="5" opacity=".35" stroke-linecap="round"/>${ex}${top}<rect x="58" y="40" width="84" height="7" rx="3" fill="#e9e3d8"/>`},
+fries(){const s=[...Array(11)].map((_,i)=>{const x=64+i*7,h=30+(i*37%5)*6;return `<rect x="${x}" y="${78-h}" width="9" height="${h+30}" rx="2" fill="${i%2?'#f4c44e':'#eab53c'}" transform="rotate(${(i-5)*2.2} ${x} 100)"/>`}).join('');
+ return SH+s+'<path d="M58 76q42 20 84 0l-10 66H68z" fill="#d0372c"/><path d="M58 76q42 20 84 0" stroke="#a8281e" stroke-width="3" fill="none"/><circle cx="100" cy="114" r="10" fill="#f3b51b"/>'},
+sandwich(){const t=(dx,dy,s)=>`<g transform="translate(${dx} ${dy}) scale(${s})"><path d="M0 70 50 0l50 70z" fill="#d9a35b"/><path d="M9 66 50 9l41 57z" fill="#f6e2b5"/><path d="M4 70h92" stroke="#6aa33a" stroke-width="7"/><path d="M6 77h88" stroke="#d8412f" stroke-width="6"/><path d="M4 84h92" stroke="#8a4b2a" stroke-width="7"/><path d="M0 88h100l-4 8H4z" fill="#d9a35b"/></g>`;
+ return SH+t(30,50,.88)+t(72,40,.98)},
+wrap(v){const f=v==='veg'?['#6aa33a','#c7a24a','#e0d7b8']:['#c8812f','#6aa33a','#d8412f'];
+ const p=(x,y,r)=>`<g transform="rotate(${r} ${x} ${y})"><rect x="${x-50}" y="${y-22}" width="100" height="44" rx="22" fill="#ecd2a0"/><path d="M${x-30} ${y-20}l6 40M${x-8} ${y-21}l6 42M${x+14} ${y-21}l6 42" stroke="#d6a964" stroke-width="3" opacity=".6"/><ellipse cx="${x+44}" cy="${y}" rx="14" ry="21" fill="#f3e3bf"/><ellipse cx="${x+44}" cy="${y}" rx="10" ry="16" fill="${f[0]}"/><circle cx="${x+42}" cy="${y-6}" r="4" fill="${f[1]}"/><circle cx="${x+46}" cy="${y+6}" r="4" fill="${f[2]}"/></g>`;
+ return SH+p(86,110,-10)+p(104,70,-22)},
+cake(v){if(v==='tres')return SH+'<ellipse cx="100" cy="126" rx="80" ry="17" fill="#fff" stroke="#e5ded0"/><path d="M46 74l94-20 20 18v46l-114 6z" fill="#f6e7c8"/><path d="M46 74l94-20 20 18-114 8z" fill="#c98a3c"/><path d="M46 82l114-10v46l-114 6z" fill="#fbf1dc"/><path d="M46 98l114-8" stroke="#f0dcb3" stroke-width="6"/><path d="M54 81q4 14 8 0t10 2 8 0" fill="#c98a3c"/>';
+ return SH+'<ellipse cx="100" cy="126" rx="80" ry="17" fill="#fff" stroke="#e5ded0"/><path d="M56 124q0-66 44-66t44 66z" fill="#4a2418"/><path d="M70 74q30-22 60 0q6 10 0 18q-4 6-8 0q-4 14-10 0q-6 16-12 0q-6 10-12 0q-6 12-12 0q-6-8-6-18z" fill="#2e130b"/><path d="M76 70q10-8 20-8" stroke="#7a3f28" stroke-width="5" stroke-linecap="round" fill="none"/><path d="M144 124q12 4 18 0q-6-14-18-8z" fill="#2e130b"/><circle cx="152" cy="108" r="14" fill="#fbf3e4"/><path d="M148 92l4 8" stroke="#3f8a2e" stroke-width="4"/>'},
+rings(){const R=[[70,92],[104,84],[134,96],[86,66],[118,64],[100,104]];
+ return SH+R.map(([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="20" ry="13" fill="none" stroke="#c98330" stroke-width="10"/><ellipse cx="${x-2}" cy="${y-3}" rx="19" ry="12" fill="none" stroke="#e3a85a" stroke-width="3" stroke-dasharray="3 5"/>`).join('')+'<path d="M44 102h112l-10 40H54z" fill="#fff" stroke="#e5ded0"/><path d="M44 102h112l-2 8H46z" fill="#c9302c"/>'+[0,1,2,3,4].map(i=>`<path d="M${58+i*20} 110h10l-1 32h-10z" fill="#c9302c"/>`).join('')},
+sticks(){return SH+[0,1,2,3,4,5].map(i=>`<g transform="rotate(${-30+i*12} 100 130)"><rect x="94" y="30" width="13" height="96" rx="6" fill="#e0a252"/><path d="M97 40l7 4M97 56l7 4M97 72l7 4M97 88l7 4" stroke="#f4d08a" stroke-width="2"/><circle cx="99" cy="50" r="1.6" fill="#3f8a2e"/></g>`).join('')+'<path d="M54 108h92l-8 34H62z" fill="#a8742f"/><path d="M54 108h92" stroke="#7c5320" stroke-width="5"/><path d="M60 120h80M64 132h72" stroke="#8a5d26" stroke-width="3"/>'},
+salad(v){const L=[...Array(14)].map((_,i)=>`<circle cx="${58+(i*29)%86}" cy="${70+(i*17)%22}" r="${12+i%3*3}" fill="${['#6aa33a','#8cc04f','#4e8a2c'][i%3]}"/>`).join('');
+ const ex=v==='greek'?[[70,68],[98,60],[124,72],[86,82],[112,84]].map(([x,y],i)=>i%2?`<rect x="${x}" y="${y}" width="13" height="11" rx="2" fill="#fffdf6"/>`:`<circle cx="${x}" cy="${y}" r="7" fill="#d8412f"/><circle cx="${x+16}" cy="${y+8}" r="4" fill="#2c2a26"/>`).join(''):[[74,66],[102,58],[126,70],[92,82],[118,84]].map(([x,y])=>`<rect x="${x}" y="${y}" width="13" height="11" rx="3" fill="#e8b85a"/>`).join('')+'<path d="M70 80l50-14M84 90l44-10" stroke="#fffdf6" stroke-width="3" stroke-linecap="round"/>';
+ return SH+L+ex+'<path d="M38 88h124q-6 52-62 52t-62-52z" fill="#fff" stroke="#e5ded0"/><path d="M44 98h112" stroke="#3f8a2e" stroke-width="3" opacity=".5"/>'},
+soup(){return SH+'<path d="M64 50q-6-12 0-22t0-22M100 46q-6-12 0-22t0-22M136 50q-6-12 0-22t0-22" stroke="#c8beb0" stroke-width="4" fill="none" stroke-linecap="round" opacity=".7"/><ellipse cx="100" cy="82" rx="66" ry="18" fill="#e9a23b"/><circle cx="80" cy="80" r="4" fill="#fff4dc"/><circle cx="112" cy="84" r="3" fill="#3f8a2e"/><circle cx="124" cy="78" r="4" fill="#fff4dc"/><circle cx="94" cy="76" r="2.5" fill="#3f8a2e"/><path d="M34 82h132q-8 56-66 56t-66-56z" fill="#fff" stroke="#e5ded0"/><path d="M50 98h100" stroke="#c9302c" stroke-width="3"/>'},
+qebapa(v){const meat=v==='plj'?'<ellipse cx="118" cy="106" rx="42" ry="17" fill="#6a3720"/><ellipse cx="112" cy="101" rx="24" ry="7" fill="#8a4b2a"/><path d="M90 108q10 4 20 0M118 112q10 4 20 0" stroke="#4a2414" stroke-width="3" fill="none"/>':[0,1,2,3,4].map(i=>`<g transform="rotate(-10 116 ${92+i*9})"><rect x="88" y="${86+i*9}" width="58" height="10" rx="5" fill="#6e3a22"/><path d="M93 ${89+i*9}h46" stroke="#a0623a" stroke-width="2.5" stroke-linecap="round"/><path d="M104 ${86+i*9}v10M120 ${86+i*9}v10" stroke="#4a2414" stroke-width="2"/></g>`).join('');
+ const onion=[...Array(9)].map((_,i)=>`<rect x="${66+(i*23)%72}" y="${118+(i*7)%10}" width="6" height="5" rx="1" fill="#fff" stroke="#d9cfe6"/>`).join('');
+ return SH+'<ellipse cx="100" cy="112" rx="86" ry="30" fill="#fff" stroke="#e5ded0"/><ellipse cx="100" cy="110" rx="68" ry="21" fill="#f7f3ea"/><path d="M28 104q0-36 40-36t40 36z" fill="#e3b06a"/><path d="M34 102q4-24 34-26" stroke="#f3d39a" stroke-width="4" fill="none"/>'+meat+onion+'<ellipse cx="58" cy="116" rx="13" ry="6" fill="#fffaf0" stroke="#e5ded0"/>'},
+burek(){return SH+'<ellipse cx="100" cy="98" rx="76" ry="44" fill="#b9772c"/><ellipse cx="100" cy="94" rx="76" ry="44" fill="#e0a252"/>'+[62,48,34,20].map((r,i)=>`<ellipse cx="${100+i*3}" cy="${94-i}" rx="${r}" ry="${r*.58}" fill="none" stroke="#c98a3c" stroke-width="3"/>`).join('')+'<path d="M100 94l58 28M100 94l-26 42" stroke="#8a5d26" stroke-width="3"/><circle cx="84" cy="80" r="2" fill="#5e8f3a"/><circle cx="118" cy="104" r="2" fill="#5e8f3a"/>'}
+};
+const svg=(inner,label)=>`<svg viewBox="0 0 200 160" role="img" aria-label="${esc(label)}">${inner}</svg>`;
+const art=it=>svg(A[it.a[0]](it.a[1]),it.name);
+const nest=(x,y,w,k,v)=>`<svg x="${x}" y="${y}" width="${w}" height="${w*.8}" viewBox="0 0 200 160">${A[k](v)}</svg>`;
+
+/* ---------- data (sample) ---------- */
+const CATS=[['burger','Burger',['burger','cheese']],['pica','Pica',['pizza','pep']],['pule','Pulë',['bucket']],['sanduice','Sanduiçe & wrap',['wrap','']],['tradicionale','Tradicionale',['qebapa','']],['sallata','Sallata & supa',['salad','greek']],['shtesa','Shtesa',['fries']],['pije','Pije',['cup','lemon']],['embelsira','Ëmbëlsira',['cake','lava']]];
+const catName=c=>(CATS.find(x=>x[0]===c)||[,''])[1];
+const BIG=['Normale','E madhe'],PZ=['Normale','E madhe','Familjare'],N1=['Normale'];
+const M=[
+ ['b1','Burger klasik me djathë','burger','Mish viçi 150 g, çedar, turshi, salcë e shtëpisë',5.5,4.8,412,'12–15',['burger','cheese'],'Më i shituri',[],['dreke','darke','nate'],BIG],
+ ['b2','Burger dyfish','burger','Dy copë mishi, dy çedar, qepë e karamelizuar',7.2,4.7,268,'14–18',['burger','double'],'I ri',[],['dreke','darke','nate'],BIG],
+ ['b3','Burger pule krokant','burger','Fileto krokante, majonezë pikante, lakër',5.8,4.6,133,'14–18',['burger','chicken'],'',['pikant'],['dreke','darke'],BIG],
+ ['b4','Burger vegjetarian','burger','Qofte bizele, avokado, rukolë, domate',6.2,4.5,74,'12–15',['burger','veg'],'',['veg'],['dreke','darke'],BIG],
+ ['p1','Pica Margarita','pica','Salcë domatesh, mocarela, borzilok',5.0,4.6,301,'18–22',['pizza','marg'],'',['veg'],['dreke','darke','nate'],PZ],
+ ['p2','Pica Pepperoni','pica','Pepperoni, mocarela, rigon',6.5,4.8,264,'18–22',['pizza','pep'],'E re',['pikant'],['dreke','darke','nate'],PZ],
+ ['p3','Pica katër djathëra','pica','Mocarela, gauda, parmixhano, gorgonzola',7.0,4.6,145,'20–25',['pizza','four'],'',['veg'],['darke','nate'],PZ],
+ ['p4','Pica Kapriçoze','pica','Proshutë, kërpudha, ullinj, mocarela',6.8,4.5,188,'20–25',['pizza','cap'],'',[],['dreke','darke'],PZ],
+ ['c1','Krahë pule pikante','pule','8 copë, salcë buffalo, dip me hudhër',6.9,4.6,102,'15–18',['bucket'],'',['pikant'],['darke','nate'],N1],
+ ['c2','Shirita pule','pule','6 copë me salcë mjalti dhe mustarde',5.9,4.7,96,'12–15',['bucket'],'',[],['dreke','darke'],N1],
+ ['s1','Sanduiç pule BBQ','sanduice','Pulë e tymosur, sallatë, djathë, bukë e pjekur',4.8,4.8,97,'10–14',['sandwich'],'',[],['mengjes','dreke'],N1],
+ ['s2','Wrap pule në skarë','sanduice','Fileto në skarë, marule, salcë kosi',4.9,4.7,68,'12–15',['wrap',''],'',[],['dreke','darke'],N1],
+ ['s3','Wrap falafel','sanduice','Falafel, humus, perime të freskëta',4.6,4.5,41,'10–12',['wrap','veg'],'',['veg','vegan'],['dreke'],N1],
+ ['t1','Qebapa 10 copë','tradicionale','Me somun, qepë të grirë dhe kajmak',5.0,4.9,520,'12–15',['qebapa',''],'Më i shituri',[],['dreke','darke','nate'],['Normale','E madhe']],
+ ['t2','Pljeskavicë','tradicionale','Mish i grirë 250 g, somun, ajvar',5.5,4.7,210,'14–18',['qebapa','plj'],'',[],['dreke','darke'],N1],
+ ['t3','Pite me spinaq','tradicionale','Petë e hollë, spinaq dhe djathë i bardhë',3.0,4.6,154,'5–8',['burek'],'',['veg'],['mengjes','dreke'],N1],
+ ['g1','Sallatë Cezar','sallata','Marule, pulë, krutona, parmixhano',5.2,4.5,88,'8–10',['salad','cezar'],'',[],['dreke','darke'],N1],
+ ['g2','Sallatë greke','sallata','Domate, kastravec, ullinj, djathë feta',4.5,4.6,73,'6–8',['salad','greek'],'',['veg','gf'],['dreke','darke'],N1],
+ ['g3','Çorbë pule','sallata','Supë e shtëpisë me perime dhe makarona',2.8,4.7,61,'5–8',['soup'],'',[],['mengjes','dreke'],N1],
+ ['x1','Patate të skuqura','shtesa','Me kripë deti; salcë sipas dëshirës',2.0,4.6,198,'8–10',['fries'],'',['veg','vegan','gf'],['dreke','darke','nate'],['Normale','E madhe','Familjare']],
+ ['x2','Unaza qepe','shtesa','Të skuqura në brumë birre, dip çipotle',2.8,4.5,52,'8–10',['rings'],'',['veg'],['darke','nate'],N1],
+ ['x3','Shkopinj buke me hudhër','shtesa','Të pjekur në furrë, gjalpë hudhre, parmixhano',2.5,4.5,74,'8–10',['sticks'],'Në trend',['veg'],['dreke','darke'],N1],
+ ['d1','Kafe e ftohtë','pije','Espresso, akull, shkumë qumështi',2.5,4.9,41,'3–5',['cup','coffee'],'',['veg','gf'],['mengjes','dreke'],BIG],
+ ['d2','Milkshake çokollate','pije','Akullore vanilje, çokollatë, krem',3.2,4.9,156,'5–8',['cup','shake'],'',['veg'],['dreke','darke','nate'],BIG],
+ ['d3','Limonadë e freskët','pije','Limon i shtrydhur, nenexhik, akull',2.2,4.7,88,'3–5',['cup','lemon'],'',['veg','vegan','gf'],['dreke','darke'],BIG],
+ ['d4','Ajran','pije','Kos i rrahur me pak kripë, i ftohtë',1.2,4.8,132,'1–2',['cup','ayran'],'',['veg','gf'],['mengjes','dreke','darke'],N1],
+ ['e1','Tortë lava me çokollatë','embelsira','Qendër e shkrirë, akullore vanilje',3.5,4.8,39,'10–12',['cake','lava'],'E re',['veg'],['darke','nate'],N1],
+ ['e2','Trileqe','embelsira','Pandispanjë me tre qumështe dhe karamel',2.8,4.9,117,'2–4',['cake','tres'],'',['veg'],['dreke','darke'],N1]
+].map(r=>({id:r[0],name:r[1],c:r[2],desc:r[3],p:r[4],r:r[5],n:r[6],t:r[7],a:r[8],badge:r[9],d:r[10],m:r[11],sz:r[12]}));
+const byId=id=>M.find(x=>x.id===id);
+const SZ={'Normale':0,'E madhe':1.5,'Familjare':4};
+const EX={burger:[['Djathë shtesë',.5],['Bejkon',.8],['Salcë pikante',.3]],pica:[['Djathë shtesë',.7],['Kërpudha',.5],['Ullinj',.4]],pule:[['Salcë BBQ',.3],['Salcë hudhre',.3]],sanduice:[['Djathë',.5],['Avokado',.8]],tradicionale:[['Kajmak shtesë',.6],['Ajvar',.5],['Somun shtesë',.3]],sallata:[['Pulë në skarë',1.5],['Bukë e pjekur',.3]],shtesa:[['Salcë kečapi',.2],['Salcë djathi',.4]]};
+const DIET=[['veg','Vegjetariane'],['vegan','Vegane'],['pikant','Pikante'],['gf','Pa gluten']];
+const MEAL=[['mengjes','Mëngjes'],['dreke','Drekë'],['darke','Darkë'],['nate','Natën vonë']];
+const POSTS=[
+ {id:'brumi',t:'Pse brumi ynë i picës pushon 48 orë',c:'Kuzhina',d:'2 dhjetor 2026',m:4,a:['pizza','marg'],bg:'#f6e3b4',x:'Fermentimi i ngadaltë e bën brumin më të lehtë, më aromatik dhe më të lehtë për tretje.',b:['Çdo mëngjes përgatisim brumin për pasnesër. Mielli, uji, kripa dhe pak maja pushojnë 48 orë në frigorifer, ku majaja punon ngadalë dhe zhvillon shije.','Rezultati është një kore që fryhet mirë në furrë, me flluska të mëdha dhe fund krokant. Për të njëjtën arsye, pica jonë nuk të rëndon pas ngrënies.','Nëse e porosit për shtëpi, ngroheni 3 minuta në tavë të nxehtë, jo në mikrovalë: korja rikthehet krokante.']},
+ {id:'qebapa',t:'Pesë sekrete të skarës për qebapa',c:'Receta',d:'25 nëntor 2026',m:5,a:['qebapa',''],bg:'#f3d6c4',x:'Përzierja e mishit, pushimi dhe nxehtësia e qymyrit bëjnë diferencën.',b:['Përdorim përzierje viçi dhe qengji, të bluar dy herë. Mishi pushon një natë me kripë dhe sodë buke, që qebapat të mbeten të lëngshëm.','Skara duhet të jetë shumë e nxehtë dhe qebapat kthehen vetëm një herë. Somuni ngrohet në yndyrën që pikon nga mishi.']},
+ {id:'dimri',t:'Menyja e dimrit: çorbë, trileqe dhe pica e re',c:'Lajme',d:'18 nëntor 2026',m:3,a:['soup'],bg:'#e5ecd6',x:'Tre artikuj të rinj që qëndrojnë në meny deri në mars.',b:['Me ftohjen e motit shtuam çorbën e pulës së shtëpisë, një trileqe me karamel dhe picën Pepperoni me salcë domatesh të pjekur.','Të tre artikujt i gjen në meny me etiketën "E re".']},
+ {id:'dergesa',t:'Si funksionon dërgesa jonë',c:'Shërbimi',d:'10 nëntor 2026',m:3,a:['bucket'],bg:'#f7d9d4',x:'Nga kuzhina te dera: zonat, kohët dhe pse përdorim korrierët tanë.',b:['Dërgojmë në Prishtinë, Fushë Kosovë dhe Graçanicë. Koha mesatare është 30 minuta, dhe porosia minimale 6 €.','Korrierët tanë përdorin çanta termike dhe e shohin porosinë në aplikacion sapo kuzhina e shënon gati.']},
+ {id:'zyra',t:'Drekë për zyrën pa u stresuar',c:'Ide',d:'3 nëntor 2026',m:4,a:['sandwich'],bg:'#ece3f3',x:'Si të porositni për 10 apo 30 veta, me faturë dhe në orar të caktuar.',b:['Planifiko porosinë që në mëngjes dhe zgjidh orën e dërgesës. Për grupe mbi 15 veta na shkruani një ditë më parë.','Faturën e merr në email nëse e shkruan gjatë porosisë.']}
+];
+
+/* ---------- state ---------- */
+let cart=ld('kf_cart',[]),favs=ld('kf_favs',[]),recent=ld('kf_recent',[]),myOrders=ld('kf_my',[]),off=ld('kf_off',['e2']),promo=ld('kf_promo','');
+let orders=ld('kf_orders',null);
+const S={cats:[],min:1,max:8,size:'',diet:[],meal:[],rating:0,avail:'now',q:'',sort:'pop',page:1};
+const PER=8;
+const saveCart=()=>{sv('kf_cart',cart);$('#cartN').textContent=cart.reduce((s,l)=>s+l.q,0)};
+
+const card=it=>{const o=off.includes(it.id);return `<article class="card${o?' off':''}"><button class="fav${favs.includes(it.id)?' on':''}" data-fav="${it.id}" aria-label="Ruaj ${esc(it.name)}">${I.heart}</button>${it.badge?`<span class="badge">${it.badge}</span>`:''}<button class="thumb" data-open="${it.id}" aria-label="Shiko ${esc(it.name)}">${art(it)}</button><h3><button data-open="${it.id}">${it.name}</button></h3><p class="desc">${it.desc}</p><div class="meta"><span>${I.star}<b>${it.r}</b>(${it.n})</span><span>${I.clock}${it.t} min</span></div><div class="buy"><span class="price">${eur(it.p)}</span>${o?'<span class="small mut">Mbaroi sot</span>':`<button class="add" data-add="${it.id}" aria-label="Shto ${esc(it.name)} në shportë">${I.plus}</button>`}</div></article>`};
+
+/* ---------- home ---------- */
+function renderHome(){
+ $('#heroPic').innerHTML=`<svg viewBox="0 0 520 430" role="img" aria-label="Burger, pica, milkshake dhe patate"><circle cx="270" cy="220" r="196" fill="#ebc844"/><circle cx="270" cy="220" r="160" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="2 10" opacity=".7"/>${nest(10,70,270,'pizza','pep')}${nest(322,20,190,'cup','shake')}${nest(110,150,330,'burger','cheese')}${nest(350,250,160,'fries')}</svg>`;
+ const cc=c=>M.filter(x=>x.c===c).length;
+ $('#homeCats').innerHTML=CATS.slice(0,8).map(([k,n,a])=>`<button class="cat" data-cat="${k}">${svg(A[a[0]](a[1]),n)}${n}<small>${cc(k)} artikuj</small></button>`).join('');
+ $('#best').innerHTML=[...M].sort((a,b)=>b.n-a.n).slice(0,4).map(card).join('');
+ $('#homePosts').innerHTML=POSTS.slice(0,3).map(postCard).join('');
+ $('#homeRecent').innerHTML=recentHTML();
+}
+const postCard=p=>`<button class="post" data-post="${p.id}"><div class="cv" style="background:${p.bg}">${svg(A[p.a[0]](p.a[1]),p.t)}</div><div class="tx"><span class="tag">${p.c}</span><h3>${p.t}</h3><p>${p.x}</p><p class="small" style="margin-top:10px">${p.d} · ${p.m} min lexim</p></div></button>`;
+function recentHTML(){const L=recent.map(byId).filter(Boolean).slice(0,4);return L.length?`<h2 style="margin-bottom:20px">Shikuar së fundmi</h2><div class="grid cards four">${L.map(card).join('')}</div>`:''}
+
+/* ---------- menu ---------- */
+function renderFilters(){
+ const ck=(g,v,l,on)=>`<label class="chk"><input type="checkbox" data-f="${g}" value="${v}"${on?' checked':''}>${l}</label>`;
+ $('#fp').innerHTML=`<div class="fh"><h2>Filtrat</h2><button class="link" id="fClear">Pastro të gjitha</button></div>
+ <div class="fg"><h3>Kategoria</h3>${ck('all','all','Të gjitha',!S.cats.length)}${CATS.map(([k,n])=>ck('cats',k,n,S.cats.includes(k))).join('')}</div>
+ <div class="fg"><h3>Çmimi</h3><div class="range"><div class="tr"></div><div class="fill" id="rf"></div><input type="range" id="rmin" min="1" max="8" step=".5" value="${S.min}" aria-label="Çmimi minimal"><input type="range" id="rmax" min="1" max="8" step=".5" value="${S.max}" aria-label="Çmimi maksimal"></div><div class="rl"><span id="rlmin"></span><span id="rlmax"></span></div></div>
+ <div class="fg"><h3>Madhësia e porcionit</h3><div class="seg">${['Normale','E madhe','Familjare'].map(s=>`<button type="button" data-size="${s}" class="${S.size===s?'on':''}">${s}</button>`).join('')}</div></div>
+ <div class="fg"><h3>Dieta</h3>${DIET.map(([k,n])=>ck('diet',k,n,S.diet.includes(k))).join('')}</div>
+ <div class="fg"><h3>Koha e vaktit</h3>${MEAL.map(([k,n])=>ck('meal',k,n,S.meal.includes(k))).join('')}</div>
+ <div class="fg"><h3>Vlerësimi</h3>${[4.7,4.5].map(r=>`<label class="chk"><input type="radio" name="rt" data-f="rating" value="${r}"${S.rating===r?' checked':''}><span style="display:flex;gap:2px">${I.star.repeat(5)}</span> ${String(r).replace('.',',')} e lart</label>`).join('')}<label class="chk"><input type="radio" name="rt" data-f="rating" value="0"${!S.rating?' checked':''}>Çdo vlerësim</label></div>
+ <div class="fg"><h3>Disponueshmëria</h3><label class="chk"><input type="radio" name="av" data-f="avail" value="now"${S.avail==='now'?' checked':''}>Vetëm të disponueshmet tani</label><label class="chk"><input type="radio" name="av" data-f="avail" value="all"${S.avail==='all'?' checked':''}>Shfaq edhe të mbaruarat</label></div>
+ <button class="btn block" id="fApply" style="margin-top:8px">Shfaq rezultatet</button>`;
+ rangeUI();
+}
+function rangeUI(){const a=+$('#rmin').value,b=+$('#rmax').value,lo=Math.min(a,b),hi=Math.max(a,b);S.min=lo;S.max=hi;$('#rf').style.left=(lo-1)/7*100+'%';$('#rf').style.width=(hi-lo)/7*100+'%';$('#rlmin').textContent=eur(lo);$('#rlmax').textContent=eur(hi)}
+function filtered(){
+ const q=norm(S.q);
+ const L=M.filter(it=>(!S.cats.length||S.cats.includes(it.c))&&it.p>=S.min&&it.p<=S.max&&(!S.size||it.sz.includes(S.size))&&S.diet.every(d=>it.d.includes(d))&&(!S.meal.length||S.meal.some(m=>it.m.includes(m)))&&it.r>=S.rating&&(S.avail==='all'||!off.includes(it.id))&&(!q||norm(it.name+' '+it.desc+' '+catName(it.c)).includes(q)));
+ const f={pop:(a,b)=>b.n-a.n,asc:(a,b)=>a.p-b.p,desc:(a,b)=>b.p-a.p,rate:(a,b)=>b.r-a.r,fast:(a,b)=>parseInt(a.t)-parseInt(b.t)}[S.sort];
+ return L.sort(f);
+}
+function renderGrid(){
+ const L=filtered(),pages=Math.max(1,Math.ceil(L.length/PER));S.page=Math.min(S.page,pages);
+ $('#menuSub').textContent=`${M.length} pjata të gatuara me porosi, të sjella te dera jote`;
+ $('#cnt').textContent=`${L.length} artikuj`;
+ $('#mgrid').innerHTML=L.length?L.slice((S.page-1)*PER,S.page*PER).map(card).join(''):'<div class="empty" style="grid-column:1/-1"><h3>Asnjë artikull me këta filtra</h3><p>Provo të heqësh një filtër ose të zgjerosh çmimin.</p><button class="btn" id="fClear2">Pastro filtrat</button></div>';
+ $('#pager').innerHTML=pages>1?`<button data-pg="${S.page-1}" aria-label="Faqja e mëparshme"${S.page===1?' disabled':''}>‹</button>`+[...Array(pages)].map((_,i)=>`<button data-pg="${i+1}" class="${S.page===i+1?'on':''}">${i+1}</button>`).join('')+`<button data-pg="${S.page+1}" aria-label="Faqja tjetër"${S.page===pages?' disabled':''}>›</button>`:'';
+ const r=recentHTML();$('#menuRecent').innerHTML=r;$('#recentBand').style.display=r?'':'none';
+}
+function clearF(){Object.assign(S,{cats:[],min:1,max:8,size:'',diet:[],meal:[],rating:0,avail:'now',q:'',page:1});$('#q').value='';renderFilters();renderGrid()}
+
+/* ---------- item dialog ---------- */
+const dlg=$('#dlg');
+function openDlg(html){$('#dlgB').innerHTML=html;try{dlg.showModal()}catch(e){dlg.setAttribute('open','')}}
+function closeDlg(){try{dlg.close()}catch(e){dlg.removeAttribute('open')}}
+function openItem(id){
+ const it=byId(id);if(!it)return;
+ recent=[id,...recent.filter(x=>x!==id)].slice(0,8);sv('kf_recent',recent);
+ const ex=EX[it.c]||[];const o=off.includes(id);
+ openDlg(`<div class="art">${art(it)}</div><h2>${it.name}</h2><p class="mut">${it.desc}</p><div class="meta" style="justify-content:flex-start;gap:18px"><span>${I.star}<b>${it.r}</b>(${it.n} vlerësime)</span><span>${I.clock}${it.t} min</span><span>${catName(it.c)}</span></div>
+ ${it.sz.length>1?`<h3>Madhësia</h3><div class="seg" id="dSz">${it.sz.map((s,i)=>`<button type="button" data-s="${s}" class="${i?'':'on'}">${s}${SZ[s]?' +'+eur(SZ[s]):''}</button>`).join('')}</div>`:''}
+ ${ex.length?`<h3>Shtesa</h3>${ex.map(([n,p])=>`<label class="chk"><input type="checkbox" data-x="${n}" data-p="${p}">${n} <span class="mut">+${eur(p)}</span></label>`).join('')}`:''}
+ <h3>Shënim për kuzhinën</h3><label class="fld"><input id="dNote" placeholder="p.sh. pa qepë, salcën veçmas" aria-label="Shënim për kuzhinën"></label>
+ <div class="foot"><div class="qty"><button type="button" id="dm" aria-label="Më pak">${I.minus}</button><span id="dq">1</span><button type="button" id="dp" aria-label="Më shumë">${I.plus}</button></div><button class="btn" id="dAdd" ${o?'disabled':''}>${o?'Mbaroi për sot':'Shto · <span id="dTot"></span>'}</button></div>`);
+ let q=1;
+ const calc=()=>{const s=$('#dSz .on')?.dataset.s||'Normale';const xs=$$('#dlgB [data-x]').filter(c=>c.checked);const unit=it.p+SZ[s]+xs.reduce((a,c)=>a+ +c.dataset.p,0);if($('#dTot'))$('#dTot').textContent=eur(unit*q);return {s,xs:xs.map(c=>c.dataset.x),unit}};
+ calc();
+ $('#dlgB').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.s){$$('#dSz button').forEach(x=>x.classList.toggle('on',x===b));calc()}
+  if(b.id==='dm'){q=Math.max(1,q-1);$('#dq').textContent=q;calc()}
+  if(b.id==='dp'){q=Math.min(20,q+1);$('#dq').textContent=q;calc()}
+  if(b.id==='dAdd'){const c=calc();addLine(it.id,c.s,c.xs,$('#dNote').value.trim(),q,c.unit);closeDlg()}};
+ $('#dlgB').onchange=calc;
+}
+function addLine(id,size,xs,note,q,unit){
+ const key=[id,size,xs.join('+'),note].join('|');const l=cart.find(x=>x.key===key);
+ if(l)l.q+=q;else cart.push({key,id,size,xs,note,q,unit});
+ saveCart();toast(`${byId(id).name} u shtua në shportë`);if(location.hash==='#cart')renderCart();
+}
+let tt;function toast(t){$('#toastT').textContent=t;$('#toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('#toast').classList.remove('on'),2600)}
+
+/* ---------- cart ---------- */
+function totals(mode){const sub=cart.reduce((s,l)=>s+l.unit*l.q,0),disc=promo==='MIRESEVINI10'?Math.round(sub*10)/100:0,del=(mode==='pickup'||!sub)?0:(sub>=15?0:1.5);return {sub,disc,del,tot:sub-disc+del}}
+const lineOpts=l=>[l.size!=='Normale'?l.size:'',...l.xs,l.note?`“${esc(l.note)}”`:''].filter(Boolean).join(' · ');
+function renderCart(){
+ if(!cart.length){$('#cartBody').innerHTML='<div class="empty"><h3>Shporta është bosh</h3><p>Shto diçka nga menyja dhe kthehu këtu.</p><a class="btn" href="#menu">Shko te menyja</a></div>';return}
+ const t=totals('delivery');
+ const ups=M.filter(x=>x.c==='pije'&&!cart.some(l=>l.id===x.id)).slice(0,3);
+ $('#cartBody').innerHTML=`<div class="co"><div><div class="panel">${cart.map((l,i)=>{const it=byId(l.id);return `<div class="line"><div class="th">${art(it)}</div><div><b>${it.name}</b><div class="opt-t">${lineOpts(l)||eur(l.unit)+' copa'}</div><div><span class="qty"><button data-q="${i}" data-d="-1" aria-label="Më pak">${I.minus}</button><span>${l.q}</span><button data-q="${i}" data-d="1" aria-label="Më shumë">${I.plus}</button></span><button class="rm" data-rm="${i}">Hiq</button></div></div><b class="nw">${eur(l.unit*l.q)}</b></div>`}).join('')}</div>
+ ${ups.length?`<div class="panel"><h2 style="font-size:20px">Shto një pije?</h2>${ups.map(x=>`<div class="mini" style="align-items:center"><span>${x.name}</span><span style="display:flex;gap:10px;align-items:center"><b class="nw">${eur(x.p)}</b><button class="add" data-add="${x.id}" aria-label="Shto ${esc(x.name)}">${I.plus}</button></span></div>`).join('')}</div>`:''}</div>
+ <aside class="panel sum"><h2>Përmbledhja</h2>${sumRows(t)}
+ <div class="prow"><input id="promo" placeholder="Kodi i zbritjes" value="${esc(promo)}" aria-label="Kodi i zbritjes"><button class="btn ghost" id="promoBtn">Apliko</button></div><p class="note" id="promoMsg">${promo==='MIRESEVINI10'?'Kodi MIRESEVINI10 u aplikua: −10%.':'Provo MIRESEVINI10 për 10% zbritje.'}</p>
+ ${t.sub<6?'<p class="warn">Porosia minimale për dërgesë është 6 €. Mund ta marrësh edhe vetë në lokal.</p>':''}
+ <a class="btn block" href="#checkout" style="margin-top:16px">Vazhdo te detajet</a><a class="btn ghost block" href="#menu" style="margin-top:10px">Shto më shumë</a></aside></div>`;
+}
+const sumRows=t=>`<div class="row"><span>Nëntotali</span><span class="nw">${eur(t.sub)}</span></div>${t.disc?`<div class="row disc"><span>Zbritja (MIRESEVINI10)</span><span class="nw">−${eur(t.disc)}</span></div>`:''}<div class="row"><span>Dërgesa</span><span class="nw">${t.del?eur(t.del):'Falas'}</span></div><div class="row tot"><span>Totali</span><span class="nw">${eur(t.tot)}</span></div>`;
+
+/* ---------- checkout ---------- */
+const val=n=>(document.querySelector(`input[name=${n}]:checked`)||{}).value;
+function slots(){const d=new Date(),L=[];let m=Math.ceil((d.getHours()*60+d.getMinutes()+50)/15)*15;for(;m<=23*60&&L.length<16;m+=15)L.push(String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0'));return L}
+function renderCheckout(){
+ if(!cart.length){location.hash='cart';return}
+ const k=ld('kf_chk',{});['name','phone','email','street','flat'].forEach(f=>{const el=$('#k-'+f);if(k[f]&&!el.value)el.value=k[f]});if(k.city)$('#k-city').value=k.city;
+ const sl=slots();$('#k-slot').innerHTML=sl.length?sl.map(s=>`<option>${s}</option>`).join(''):'<option>Nesër 11:00</option>';
+ coUpdate();
+}
+function coUpdate(){
+ const mode=val('mode'),t=totals(mode),pay=val('pay');
+ $('#addrBox').style.display=mode==='delivery'?'':'none';
+ $('#slotBox').style.display=val('when')==='later'?'':'none';
+ $('#etaTxt').textContent=mode==='delivery'?'rreth 30–40 min':'gati për 15–20 min';
+ $('#cardF').classList.toggle('on',pay==='card');
+ const low=mode==='delivery'&&t.sub<6;
+ $('#coSum').innerHTML=`<h2>Porosia</h2>${cart.map(l=>`<div class="mini"><span>${l.q}× ${byId(l.id).name}${lineOpts(l)?`<br><span class="mut small">${lineOpts(l)}</span>`:''}</span><span class="nw">${eur(l.unit*l.q)}</span></div>`).join('')}<div style="height:8px"></div>${sumRows(t)}${low?'<p class="warn">Minimumi për dërgesë është 6 €. Zgjidh "Merr vetë" ose shto artikuj.</p>':''}<button class="btn block" id="placeBtn" style="margin-top:16px"${low?' disabled':''}>${pay==='card'?'Paguaj':'Konfirmo porosinë'} · ${eur(t.tot)}</button><p class="note">Pas konfirmimit, restoranti e sheh porosinë menjëherë dhe ti mund ta ndjekësh.</p>`;
+}
+const luhn=n=>{let s=0,a=false;for(let i=n.length-1;i>=0;i--){let d=+n[i];if(a){d*=2;if(d>9)d-=9}s+=d;a=!a}return n.length>=13&&s%10===0};
+function bad(id,on){$('#'+id).classList.toggle('bad',on);return on}
+async function placeOrder(){
+ const g=id=>$('#k-'+id).value.trim(),mode=val('mode'),pay=val('pay');let e=0;
+ e+=bad('f-name',g('name').length<3);
+ e+=bad('f-phone',g('phone').replace(/\D/g,'').length<8);
+ if(mode==='delivery')e+=bad('f-street',g('street').length<4);else bad('f-street',false);
+ if(pay==='card'){const n=g('cnum').replace(/\s/g,'');e+=bad('f-cnum',!luhn(n));const [mm,yy]=g('exp').split('/').map(Number);e+=bad('f-exp',!(mm>=1&&mm<=12&&yy>=26));e+=bad('f-cvc',!/^\d{3,4}$/.test(g('cvc')))}
+ const tOk=$('#k-terms').checked;$('#termsErr').style.display=tOk?'none':'block';e+=!tOk;
+ if(e){const f=$('.fld.bad input')||$('#k-terms');f.focus();return}
+ sv('kf_chk',{name:g('name'),phone:g('phone'),email:g('email'),street:g('street'),flat:g('flat'),city:$('#k-city').value});
+ const btn=$('#placeBtn');btn.disabled=true;btn.innerHTML='<span class="sp"></span> Duke dërguar…';
+ await new Promise(r=>setTimeout(r,pay==='card'?1400:700));
+ if(pay==='card'&&g('cnum').replace(/\s/g,'')==='4000000000000002'){btn.disabled=false;coUpdate();bad('f-cnum',true);$('#f-cnum .err').textContent='Banka e refuzoi pagesën. Provo një kartelë tjetër ose paguaj në dorëzim.';return}
+ orders=ld('kf_orders',null)||seed();
+ const t=totals(mode),num=1040+orders.length+1;
+ const o={id:'KF-'+num,at:Date.now(),status:'new',mode,when:val('when')==='later'?$('#k-slot').value:'asap',pay,paid:pay==='card',
+  cust:{name:g('name'),phone:g('phone'),email:g('email')},addr:mode==='delivery'?{city:$('#k-city').value,street:g('street'),flat:g('flat'),note:g('cnote')}:null,
+  items:cart.map(l=>({n:byId(l.id).name,q:l.q,o:[l.size!=='Normale'?l.size:'',...l.xs,l.note].filter(Boolean).join(', '),p:l.unit*l.q})),...t};
+ orders.unshift(o);sv('kf_orders',orders);myOrders.unshift(o.id);sv('kf_my',myOrders);
+ cart=[];promo='';sv('kf_promo','');saveCart();
+ ['cnum','exp','cvc'].forEach(f=>$('#k-'+f).value='');
+ location.hash='track';
+}
+
+/* ---------- tracking ---------- */
+const ST={new:0,prep:1,ready:2,done:3};
+const steps=m=>m==='pickup'?['Pranuar','Në përgatitje','Gati për marrje','Marrë']:['Pranuar','Në përgatitje','Në rrugë','Dorëzuar'];
+const payTxt={cash:'Para në dorë',pos:'POS në derë',card:'Kartelë online'};
+const whenTxt=o=>o.when==='asap'?'Sa më shpejt':'Sot në '+o.when;
+function renderTrack(){
+ orders=ld('kf_orders',[])||[];
+ const mine=myOrders.map(id=>orders.find(o=>o.id===id)).filter(Boolean);
+ if(!mine.length){$('#trTitle').textContent='Porositë e mia';$('#trBody').innerHTML='<div class="empty"><h3>Ende pa porosi</h3><p>Pasi të porositësh, statusi shfaqet këtu dhe përditësohet vetë.</p><a class="btn" href="#menu">Porosit tani</a></div>';return}
+ const o=mine[0],si=ST[o.status]??-1;
+ $('#trTitle').textContent=o.status==='cancel'?'Porosia u anulua':si===3?'Porosia u dorëzua. Ju bëftë mirë!':'Faleminderit! Porosia u dërgua.';
+ $('#trBody').innerHTML=`<div class="co"><div><div class="panel"><div class="oh"><b>Porosia #${o.id}</b><span class="mut small">${new Date(o.at).toLocaleTimeString('sq',{hour:'2-digit',minute:'2-digit',hourCycle:'h23'})}</span></div>
+ ${o.status==='cancel'?'<p class="warn">Restoranti nuk mundi ta pranojë porosinë. Nëse ke paguar online, shuma kthehet automatikisht.</p>':`<div class="tl">${steps(o.mode).map((s,i)=>`<div class="${i<si||(i===si&&si===3)?'ok':i===si?'ok cur':''}">${s}</div>`).join('')}</div><p class="mut">${si===0?'Restoranti e ka marrë porosinë dhe po e konfirmon.':si===1?'Kuzhina po e gatuan porosinë.':si===2?(o.mode==='pickup'?'Porosia të pret në lokal.':'Korrieri është nisur drejt teje.'):'Porosia u dorëzua.'}</p>`}
+ <p class="note">Ky ekran përditësohet vetë. Për ta provuar, hap <a href="#admin">panelin e restorantit</a> dhe ndrysho statusin.</p></div>
+ <div class="panel who"><div><h3>Kush porosit</h3><p><b>${esc(o.cust.name)}</b><br>${esc(o.cust.phone)}${o.cust.email?'<br>'+esc(o.cust.email):''}</p></div><div><h3>${o.mode==='pickup'?'Merr vetë':'Dërgohet në'}</h3><p>${o.addr?esc(o.addr.street)+(o.addr.flat?', '+esc(o.addr.flat):'')+'<br>'+esc(o.addr.city):'Kafshata, Rr. Nëna Terezë 10'}<br>${whenTxt(o)}</p></div><div><h3>Pagesa</h3><p>${payTxt[o.pay]}${o.paid?' · <span style="color:var(--grn)">paguar</span>':' · paguhet në dorëzim'}</p></div><div><h3>Restoranti</h3><p>Kafshata Kitchen<br>+383 44 123 456</p></div></div></div>
+ <aside class="panel sum"><h2>Artikujt</h2>${o.items.map(i=>`<div class="mini"><span>${i.q}× ${esc(i.n)}${i.o?`<br><span class="mut small">${esc(i.o)}</span>`:''}</span><span class="nw">${eur(i.p)}</span></div>`).join('')}<div style="height:8px"></div>${sumRows(o)}${mine.length>1?`<p class="note">Porosi të mëparshme: ${mine.slice(1,5).map(x=>'#'+x.id).join(', ')}</p>`:''}</aside></div>`;
+}
+
+/* ---------- restaurant admin ---------- */
+function seed(){const now=Date.now(),mk=(id,min,st,mode,pay,name,ph,addr,items,when='asap')=>{const sub=items.reduce((s,i)=>s+i.p,0),del=mode==='pickup'||sub>=15?0:1.5;return {id,at:now-min*60000,status:st,mode,when,pay,paid:pay==='card',sample:true,cust:{name,phone:ph},addr,items,sub,disc:0,del,tot:sub+del}};
+ return [mk('KF-1041',4,'new','delivery','cash','Arta Krasniqi','+383 44 555 101',{city:'Prishtinë',street:'Rr. Garibaldi 7',flat:'Hyrja A, kati 2',note:'Telefononi kur arrini'},[{n:'Qebapa 10 copë',q:2,o:'Kajmak shtesë',p:11.2},{n:'Ajran',q:2,o:'',p:2.4}]),
+  mk('KF-1040',14,'prep','pickup','card','Driton Berisha','+383 49 555 202',null,[{n:'Pica Pepperoni',q:1,o:'E madhe',p:8},{n:'Patate të skuqura',q:1,o:'',p:2}]),
+  mk('KF-1039',31,'ready','delivery','pos','Blerina Gashi','+383 45 555 303',{city:'Fushë Kosovë',street:'Rr. Skënderbeu 22',flat:'',note:''},[{n:'Burger dyfish',q:1,o:'Bejkon',p:8},{n:'Milkshake çokollate',q:1,o:'',p:3.2}],'19:30')]}
+let tab='new';
+function renderAdmin(){
+ orders=ld('kf_orders',null);if(!orders){orders=seed();sv('kf_orders',orders)}
+ const today=orders.filter(o=>new Date(o.at).toDateString()===new Date().toDateString()&&o.status!=='cancel');
+ const rev=today.reduce((s,o)=>s+o.tot,0);
+ $('#kpis').innerHTML=[[today.length,'Porosi sot'],[eur(rev),'Të ardhura sot'],[orders.filter(o=>o.status==='new').length,'Presin pranim'],[today.length?eur(rev/today.length):'–','Mesatarja e porosisë']].map(([v,l])=>`<div class="kpi"><b>${v}</b><span>${l}</span></div>`).join('');
+ const TB=[['new','Të reja'],['prep','Në përgatitje'],['ready','Gati / në rrugë'],['done','Përfunduar'],['cancel','Anuluar']];
+ $('#otabs').innerHTML=TB.map(([k,n])=>`<button data-tab="${k}" class="${tab===k?'on':''}">${n} (${orders.filter(o=>o.status===k).length})</button>`).join('');
+ const L=orders.filter(o=>o.status===tab);
+ const ago=t=>{const m=Math.round((Date.now()-t)/60000);return m<1?'tani':m<60?`para ${m} min`:new Date(t).toLocaleTimeString('sq',{hour:'2-digit',minute:'2-digit',hourCycle:'h23'})};
+ const act=o=>({new:`<button class="btn" data-st="${o.id}|prep">Prano</button><button class="btn ghost" data-st="${o.id}|cancel">Refuzo</button>`,prep:`<button class="btn" data-st="${o.id}|ready">${o.mode==='pickup'?'Gati për marrje':'Dorëzo te korrieri'}</button>`,ready:`<button class="btn" data-st="${o.id}|done">${o.mode==='pickup'?'U mor nga klienti':'U dorëzua'}</button>`}[o.status]||'');
+ $('#olist').innerHTML=L.length?L.map(o=>`<article class="ord${o.status==='new'?' new':''}"><div class="oh"><b>#${o.id}</b><span class="mut small">${ago(o.at)}${o.sample?' · shembull':''}</span></div>
+ <div style="display:flex;gap:6px;flex-wrap:wrap"><span class="pill">${o.mode==='pickup'?'Merr vetë':'Dërgesë'}</span><span class="pill">${whenTxt(o)}</span><span class="pill ${o.paid?'paid':'cash'}">${payTxt[o.pay]}${o.paid?' · paguar':' · '+eur(o.tot)+' për t\'u marrë'}</span></div>
+ <div class="cust"><b>${esc(o.cust.name)}</b> · <a href="tel:${esc(o.cust.phone.replace(/\s/g,''))}">${esc(o.cust.phone)}</a><br>${o.addr?`${esc(o.addr.street)}${o.addr.flat?', '+esc(o.addr.flat):''}, ${esc(o.addr.city)}${o.addr.note?`<br><span class="mut">Shënim: ${esc(o.addr.note)}</span>`:''}`:'<span class="mut">Vjen ta marrë në lokal</span>'}</div>
+ <ul>${o.items.map(i=>`<li><span>${i.q}× ${esc(i.n)}${i.o?` <span class="mut">(${esc(i.o)})</span>`:''}</span><span class="nw">${eur(i.p)}</span></li>`).join('')}</ul>
+ <div class="oh"><span>Totali</span><b>${eur(o.tot)}</b></div><div class="ac">${act(o)}</div></article>`).join(''):`<div class="empty" style="grid-column:1/-1"><h3>Asnjë porosi këtu</h3><p>${tab==='new'?'Porositë e reja nga faqja shfaqen këtu menjëherë.':'Kur një porosi kalon në këtë fazë, shfaqet këtu.'}</p></div>`;
+ $('#avl').innerHTML=M.map(it=>`<label class="chk"><input type="checkbox" data-av="${it.id}"${off.includes(it.id)?'':' checked'}>${it.name}</label>`).join('');
+}
+
+/* ---------- blog ---------- */
+function renderBlog(){const f=POSTS[0];
+ $('#blogFeat').innerHTML=`<button class="feat" data-post="${f.id}"><div class="cv" style="background:${f.bg}">${svg(A[f.a[0]](f.a[1]),f.t)}</div><div class="tx"><span class="tag">${f.c} · ${f.d}</span><h2>${f.t}</h2><p class="mut">${f.x}</p><span class="btn" style="margin-top:18px">Lexo shkrimin</span></div></button>`;
+ $('#blogList').innerHTML=POSTS.slice(1).map(postCard).join('');}
+function openPost(id){const p=POSTS.find(x=>x.id===id);if(!p)return;openDlg(`<div class="art" style="background:${p.bg}">${svg(A[p.a[0]](p.a[1]),p.t)}</div><p class="tag" style="margin-top:16px">${p.c} · ${p.d} · ${p.m} min lexim</p><h2 style="margin-top:6px">${p.t}</h2><article style="margin-top:12px">${p.b.map(x=>`<p>${x}</p>`).join('')}</article><a class="btn" href="#menu" style="margin-top:6px">Shiko menynë</a>`)}
+
+/* ---------- router ---------- */
+const VIEWS=['home','menu','categories','about','blog','contact','cart','checkout','track','admin'];
+function route(){
+ let v=location.hash.slice(1);if(!VIEWS.includes(v)){if(v==='how'){renderHome();$$('.view').forEach(s=>s.classList.toggle('on',s.id==='v-home'));return}v='home'}
+ $$('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
+ $$('nav.main a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+v));
+ $('#nav').classList.remove('open');$('#fp').classList.remove('open');if(dlg.open)closeDlg();
+ ({home:renderHome,menu:()=>{renderFilters();renderGrid()},categories:()=>{$('#allCats').innerHTML=CATS.map(([k,n,a])=>`<button class="cat" data-cat="${k}" style="padding:16px">${svg(A[a[0]](a[1]),n)}<span style="font-size:17px">${n}</span><small>${M.filter(x=>x.c===k).length} artikuj · nga ${eur(Math.min(...M.filter(x=>x.c===k).map(x=>x.p)))}</small></button>`).join('')},about:()=>{$('#aboutPic').innerHTML=`<svg viewBox="0 0 520 400" role="img" aria-label="Qebapa, pite dhe çorbë" style="width:100%;height:auto"><rect x="20" y="40" width="480" height="330" rx="40" fill="#ebc844"/>${nest(30,60,300,'burek')}${nest(250,40,250,'soup')}${nest(110,170,330,'qebapa','')}</svg>`},blog:renderBlog,cart:renderCart,checkout:renderCheckout,track:renderTrack,admin:renderAdmin}[v]||(()=>{}))();
+ window.scrollTo(0,0);
+}
+addEventListener('hashchange',route);
+
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{
+ const t=e.target.closest('[data-open],[data-add],[data-fav],[data-cat],[data-pg],[data-q],[data-rm],[data-post],[data-copy],[data-tab],[data-st],[data-size],#fClear,#fClear2,#fOpen,#fApply,#promoBtn,#placeBtn,#burger,#srchBtn,#dlgX,#installBtn,#resetDemo');
+ if(!t)return;const d=t.dataset;
+ if(d.open)openItem(d.open);
+ else if(d.add){const it=byId(d.add);addLine(it.id,'Normale',[],'',1,it.p)}
+ else if(d.fav){favs=favs.includes(d.fav)?favs.filter(x=>x!==d.fav):[...favs,d.fav];sv('kf_favs',favs);t.classList.toggle('on')}
+ else if(d.cat){S.cats=[d.cat];S.page=1;if(location.hash==='#menu')route();else location.hash='menu'}
+ else if(d.pg){S.page=+d.pg;renderGrid();$('#cnt').scrollIntoView({block:'start'})}
+ else if(d.q){const l=cart[+d.q];l.q+=+d.d;if(l.q<1)cart.splice(+d.q,1);saveCart();renderCart()}
+ else if(d.rm){cart.splice(+d.rm,1);saveCart();renderCart()}
+ else if(d.post)openPost(d.post);
+ else if(d.copy){navigator.clipboard?.writeText(d.copy).then(()=>toast('Kodi u kopjua'),()=>toast('Kodi: '+d.copy))}
+ else if(d.tab){tab=d.tab;renderAdmin()}
+ else if(d.st){const [id,st]=d.st.split('|');orders=ld('kf_orders',orders);const o=orders.find(x=>x.id===id);if(o){o.status=st;sv('kf_orders',orders);if(st!=='cancel')tab=st;renderAdmin()}}
+ else if(d.size){e.preventDefault();S.size=S.size===d.size?'':d.size;S.page=1;renderFilters();renderGrid()}
+ else if(t.id==='fClear'||t.id==='fClear2'){e.preventDefault();clearF()}
+ else if(t.id==='fOpen')$('#fp').classList.add('open');
+ else if(t.id==='fApply'){e.preventDefault();$('#fp').classList.remove('open');$('#cnt').scrollIntoView({block:'start'})}
+ else if(t.id==='promoBtn'){const v=$('#promo').value.trim().toUpperCase();if(v==='MIRESEVINI10'){promo=v;sv('kf_promo',v);renderCart()}else{$('#promoMsg').textContent='Ky kod nuk është i vlefshëm.'}}
+ else if(t.id==='placeBtn'){e.preventDefault();placeOrder()}
+ else if(t.id==='burger'){const o=$('#nav').classList.toggle('open');t.setAttribute('aria-expanded',o)}
+ else if(t.id==='srchBtn'){if(location.hash!=='#menu')location.hash='menu';setTimeout(()=>$('#q').focus(),50)}
+ else if(t.id==='dlgX')closeDlg();
+ else if(t.id==='installBtn')install();
+ else if(t.id==='resetDemo'){orders=seed();sv('kf_orders',orders);myOrders=[];sv('kf_my',[]);tab='new';renderAdmin()}
+});
+$('#fp').addEventListener('change',e=>{const t=e.target,f=t.dataset.f;if(!f)return;
+ if(f==='all'){S.cats=[]}
+ else if(f==='cats'||f==='diet'||f==='meal'){const k=f;S[k]=t.checked?[...S[k],t.value]:S[k].filter(x=>x!==t.value)}
+ else if(f==='rating')S.rating=+t.value;else if(f==='avail')S.avail=t.value;
+ S.page=1;renderFilters();renderGrid()});
+$('#fp').addEventListener('input',e=>{if(e.target.type==='range'){rangeUI();S.page=1;renderGrid()}});
+$('#sort').addEventListener('change',e=>{S.sort=e.target.value;renderGrid()});
+$('#srchForm').addEventListener('submit',e=>{e.preventDefault();S.q=$('#q').value.trim();S.page=1;renderGrid()});
+$('#q').addEventListener('input',e=>{S.q=e.target.value.trim();S.page=1;renderGrid()});
+document.addEventListener('input',e=>{const f=e.target.closest('.fld.bad');if(f)f.classList.remove('bad')});
+$('#k-terms').addEventListener('change',e=>{if(e.target.checked)$('#termsErr').style.display='none'});
+$('#coForm').addEventListener('change',e=>{if(['mode','when','pay'].includes(e.target.name))coUpdate()});
+$('#coForm').addEventListener('submit',e=>{e.preventDefault();placeOrder()});
+$('#k-cnum').addEventListener('input',e=>{e.target.value=e.target.value.replace(/\D/g,'').slice(0,16).replace(/(.{4})(?=.)/g,'$1 ')});
+$('#k-exp').addEventListener('input',e=>{let v=e.target.value.replace(/\D/g,'').slice(0,4);if(v.length>2)v=v.slice(0,2)+'/'+v.slice(2);e.target.value=v});
+$('#avl').addEventListener('change',e=>{const id=e.target.dataset.av;if(!id)return;off=e.target.checked?off.filter(x=>x!==id):[...off,id];sv('kf_off',off)});
+$('#cForm').addEventListener('submit',e=>{e.preventDefault();let x=0;x+=bad('cf-n',$('#c-name').value.trim().length<2);x+=bad('cf-p',$('#c-ph').value.trim().length<6);x+=bad('cf-m',$('#c-msg').value.trim().length<5);$('#cOk').classList.toggle('on',!x);if(!x)e.target.reset()});
+dlg.addEventListener('click',e=>{if(e.target===dlg)closeDlg()});
+addEventListener('storage',e=>{if(e.key==='kf_orders'){if(location.hash==='#admin')renderAdmin();if(location.hash==='#track')renderTrack()}});
+setInterval(()=>{if(location.hash==='#track'&&!document.hidden)renderTrack()},4000);
+
+/* ---------- PWA ---------- */
+let deferred=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e});
+function install(){if(deferred){deferred.prompt();deferred=null;return}
+ openDlg('<h2>Instalo Kafshatën</h2><h3>Android (Chrome)</h3><p>Hap menynë ⋮ dhe zgjidh "Instalo aplikacionin" ose "Shto në ekranin bazë".</p><h3>iPhone (Safari)</h3><p>Shtyp butonin Ndaj (katrori me shigjetë) dhe zgjidh "Add to Home Screen".</p><h3>Kompjuter</h3><p>Në Chrome ose Edge, kliko ikonën e instalimit në shiritin e adresës.</p><p class="note">Instalimi funksionon kur faqja hapet nga domeni i vet me HTTPS. Brenda këtij parapamjeje, shfletuesi nuk e lejon.</p>')}
+try{if('serviceWorker' in navigator&&window.isSecureContext&&window.top===window.self)navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+
+saveCart();route();
+}
+</script>
+</body>
+</html>
