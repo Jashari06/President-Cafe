@@ -1,6 +1,6 @@
 // Café President service worker: app shell offline, network-first for pages, cache-first for static files.
-const CACHE = 'president-v1';
-const SHELL = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png'];
+const CACHE = 'president-v2';
+const SHELL = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png', './fx.js', './vendor/gsap.min.js', './vendor/ScrollTrigger.min.js', './vendor/lenis.min.js'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
 });

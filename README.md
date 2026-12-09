@@ -2,7 +2,7 @@
 
 Bestelpagina voor Café President, Galgestraat, Oudenaarde. Dizajni: krem + espresso, tituj serif (Playfair Display), sipas mockup-it "Harth Coffee". Hoort bij https://www.cafepresident.be/ (zet daar een knop "Bestel online" die naar deze pagina linkt).
 
-Skedarët: `index.html` (e gjithë faqja), `manifest.json`, `sw.js` (offline), ikonat PNG.
+Skedarët: `index.html` (e gjithë faqja), `fx.js` (efektet si te WebFurra: Lenis, GSAP, SplitText, BlurText, ShinyText, Magnet, Spotlight, ClickSpark, Particles), `vendor/` (GSAP, ScrollTrigger, Lenis), `manifest.json`, `sw.js` (offline), ikonat PNG.
 `index-kafshata-oud.html` është versioni i vjetër (Kafshata Kitchen), i ruajtur si kopje.
 
 ## Gjuhët

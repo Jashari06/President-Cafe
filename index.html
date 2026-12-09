@@ -423,6 +423,23 @@ footer .brand small{color:#b3a48f}
 @media(max-width:860px){.ft{grid-template-columns:repeat(2,minmax(0,1fr))}.ft>div:first-child{grid-column:1/-1}}
 @media(max-width:420px){.ft{grid-template-columns:minmax(0,1fr)}}
 
+/* effects layer (fx.js) */
+html.lenis,html.lenis body{height:auto}.lenis.lenis-stopped{overflow:clip}.lenis [data-lenis-prevent]{overscroll-behavior:contain}
+html.fx-intro [data-enter] .wrap>*,html.fx-intro [data-enter] .script,html.fx-intro .hero picture img{animation:none}
+.sw{display:inline-block;white-space:nowrap}
+.hero h1 .sw,#v-home .sh h2 .sw,.story h2 .sw,.split h2 .sw,.box h2 .sw{overflow:hidden;vertical-align:top;padding-bottom:.14em;margin-bottom:-.14em}
+.sc{display:inline-block;will-change:transform}
+html.fx .hero .kick{background:linear-gradient(110deg,var(--mut) 38%,#d9a866 50%,var(--mut) 62%) 0 0/260% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 3.4s linear infinite}
+html.fx .story .tx .kick{background:linear-gradient(110deg,#cdbca4 38%,#fff6e4 50%,#cdbca4 62%) 0 0/260% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 3.4s linear infinite}
+@keyframes shine{from{background-position:130% 0}to{background-position:-30% 0}}
+.sparks{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:90}
+.dust{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:-1}
+html.fx .card::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;opacity:0;transition:opacity .35s;background:radial-gradient(240px circle at var(--mx,50%) var(--my,50%),rgb(255 232 190/.3),transparent 65%)}
+html.fx .box,html.fx .promise>div,html.fx .panel{position:relative;overflow:hidden}
+html.fx .box::before,html.fx .promise>div::before,html.fx .panel::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .35s;background:radial-gradient(320px circle at var(--mx,50%) var(--my,50%),rgb(139 90 52/.1),transparent 65%)}
+html.fx .box.dark::before{background:radial-gradient(320px circle at var(--mx,50%) var(--my,50%),rgb(233 201 143/.16),transparent 65%)}
+html.fx .card:hover::before,html.fx .box:hover::before,html.fx .promise>div:hover::before,html.fx .panel:hover::before{opacity:1}
+html.fx .box>*,html.fx .promise>div>*,html.fx .panel>*{position:relative;z-index:1}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -431,7 +448,7 @@ footer .brand small{color:#b3a48f}
 <header>
   <div class="wrap hd">
     <a class="brand" href="#home"><img src="https://www.cafepresident.be/assets/logo.jpeg" alt="Café President" width="40" height="48"><span aria-hidden="true">Café President<small>Oudenaarde</small></span></a>
-    <nav class="main" id="nav">
+    <nav class="main" id="nav" data-lenis-prevent>
       <a href="#menu" data-t="nav_menu">Kaart</a>
       <a href="#info" data-t="nav_info">Info &amp; uren</a>
       <a class="mob" href="#track" data-t="nav_orders">Mijn bestellingen</a>
@@ -442,12 +459,12 @@ footer .brand small{color:#b3a48f}
       <a class="ib trk" href="#track" data-ta="nav_orders" aria-label="Mijn bestellingen"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8l1 3H7z"/><rect x="4" y="7" width="16" height="13" rx="1"/><path d="M9 12h6M9 16h4"/></svg></a>
       <a class="ib" href="#cart" data-ta="cart" aria-label="Winkelmand"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span class="n" id="cartN"></span></a>
       <button class="ib burger" id="burger" type="button" data-ta="menu_btn" aria-label="Menu openen" aria-expanded="false" aria-controls="nav"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
-      <a class="btn order" href="#menu" data-t="order_now">Bestel nu</a>
+      <a class="btn order" href="#menu" data-magnet data-t="order_now">Bestel nu</a>
     </div>
   </div>
 </header>
 
-<main id="main">
+<main id="main" tabindex="-1">
 <!-- HOME -->
 <section class="view" id="v-home">
   <section class="hero" data-enter>
@@ -459,7 +476,7 @@ footer .brand small{color:#b3a48f}
       <p class="kick" data-t="hero_kick">Stamcafé · Oudenaarde</p>
       <h1 data-th="hero_h1">Meer dan een frisse <em>pint.</em></h1>
       <p class="lead" data-t="hero_lead"></p>
-      <div class="acts"><a class="btn" href="#menu"><span data-t="hero_cta"></span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><a class="play" href="#how"><i><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6v12l9-6z" fill="currentColor" stroke="none"/></svg></i><span data-t="hero_how"></span></a></div>
+      <div class="acts"><a class="btn" href="#menu" data-magnet><span data-t="hero_cta"></span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><a class="play" href="#how" data-magnet><i><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6v12l9-6z" fill="currentColor" stroke="none"/></svg></i><span data-t="hero_how"></span></a></div>
       <div class="stats">
         <div><b>15–20 min</b><span data-t="st1"></span></div>
         <div><b data-t="st2b"></b><span data-t="st2"></span></div>
@@ -471,7 +488,7 @@ footer .brand small{color:#b3a48f}
 
   <section class="sec">
     <div class="wrap">
-      <div class="sh"><div><p class="kick" data-t="fav_kick"></p><h2 data-th="h_fav"></h2></div><p data-t="fav_p"></p><a class="btn light" href="#menu"><span data-t="all_menu"></span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
+      <div class="sh"><div><p class="kick" data-t="fav_kick"></p><h2 data-th="h_fav"></h2></div><p data-t="fav_p"></p><a class="btn light" href="#menu" data-magnet><span data-t="all_menu"></span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
       <div class="grid four" id="best"></div>
     </div>
   </section>
@@ -481,7 +498,7 @@ footer .brand small{color:#b3a48f}
       <p class="kick" data-t="story_kick"></p>
       <h2 id="storyH" data-t="story_h"></h2>
       <p data-t="story_p"></p>
-      <a class="btn ghost" href="https://www.cafepresident.be/" target="_blank" rel="noopener"><span data-t="story_cta"></span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      <a class="btn ghost" href="https://www.cafepresident.be/" target="_blank" rel="noopener" data-magnet><span data-t="story_cta"></span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
     </div>
     <div class="ph"><img src="https://www.cafepresident.be/assets/uploads/galerij-20260810-154429-aa8a719f.jpg" alt="Een kop koffie op het terras van Café President" loading="lazy" width="1530" height="2040"></div>
     <div class="side"><div><b data-t="side1"></b><b data-t="side2"></b><b data-t="side3"></b><b data-t="side4"></b></div><hr><p data-t="side_p"></p></div>
@@ -521,7 +538,7 @@ footer .brand small{color:#b3a48f}
   <section class="sec">
     <div class="wrap duo">
       <div class="box dark"><h2 data-t="promo_h"></h2><p data-t="promo_p"></p><span class="code">WELKOM10 <button type="button" data-copy="WELKOM10" data-t="copy"></button></span></div>
-      <div class="box"><h2 data-t="app_h"></h2><p data-t="app_p"></p><button class="btn" type="button" id="installBtn" data-t="app_btn"></button></div>
+      <div class="box"><h2 data-t="app_h"></h2><p data-t="app_p"></p><button class="btn" type="button" id="installBtn" data-magnet data-t="app_btn"></button></div>
     </div>
   </section>
 </section>
@@ -649,7 +666,7 @@ footer .brand small{color:#b3a48f}
   <div class="wrap fb"><span>© 2026 Café President · Oudenaarde</span><span><a href="#admin" data-t="staff" style="color:inherit"></a> · <span data-t="photo_credit"></span></span></div>
 </footer>
 
-<dialog id="dlg"><button class="x" id="dlgX" type="button" data-ta="close" aria-label="Sluiten"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button><div class="dl" id="dlgB"></div></dialog>
+<dialog id="dlg" data-lenis-prevent><button class="x" id="dlgX" type="button" data-ta="close" aria-label="Sluiten"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button><div class="dl" id="dlgB"></div></dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"><span id="toastT"></span><a href="#cart" data-t="view_cart"></a></div>
 
 <script>
@@ -980,6 +997,7 @@ function applyStatic(){
  $('#mDelS').textContent=t('m_del_s',{fee:eur(CFG.delFee),free:eur(CFG.freeFrom)});
  $('#faq').innerHTML=t('faq',{min:eur(CFG.delMin),free:eur(CFG.freeFrom)}).split('##').map(x=>{const [q,a]=x.split('|');return `<details class="faq"><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`}).join('');
  $('#infoHours').innerHTML=$('#homeHours').innerHTML=hoursHTML();
+ window.FX?.text();
 }
 const dayName=d=>new Intl.DateTimeFormat(LOC[lang],{weekday:'long'}).format(new Date(2026,0,4+d));
 function hoursHTML(){const today=new Date().getDay();return [1,2,3,4,5,6,0].map(d=>`<div class="${d===today?'today':''}"><span>${dayName(d)}</span><span>${CFG.closed.includes(d)?t('closed'):t('from10')}</span></div>`).join('')}
@@ -993,12 +1011,13 @@ function renderHome(){
 }
 
 /* ---------- menu ---------- */
-function renderMenu(){
+function renderMenu(anim){
  $('#chips').innerHTML=`<button class="chip" type="button" data-chip="" aria-pressed="${!S.cat}">${t('all')}</button>`+CATS.map(c=>`<button class="chip" type="button" data-chip="${c.k}" aria-pressed="${S.cat===c.k}">${esc(tx(c.n))}</button>`).join('')+`<button class="chip vg" type="button" id="vegChip" aria-pressed="${S.veg}">${t('veg_only')}</button>`;
  const q=norm(S.q);
  const ok=x=>(!S.veg||x.veg)&&(!q||norm(tx(x.n)+' '+tx(x.d)+' '+catName(x.c)).includes(q));
  const secs=CATS.filter(c=>!S.cat||S.cat===c.k).map(c=>[c,M.filter(x=>x.c===c.k&&ok(x))]).filter(([,L])=>L.length);
  $('#mlist').innerHTML=secs.length?secs.map(([c,L])=>`<section class="msec" id="m-${c.k}" aria-labelledby="mh-${c.k}"><div class="mh"><img src="${c.img}" alt="" loading="lazy"><h2 id="mh-${c.k}">${esc(tx(c.n))}</h2></div><div class="grid">${L.map(card).join('')}</div></section>`).join(''):`<div class="msec"><div class="empty"><h3>${t('none_h')}</h3><p>${t('none_p')}</p><button class="btn" type="button" id="fClear">${t('clear')}</button></div></div>`;
+ if(anim)window.FX?.cards('#mlist .card');
 }
 
 /* ---------- item dialog ---------- */
@@ -1152,13 +1171,15 @@ function renderAdmin(){
 const VIEWS=['home','menu','info','cart','checkout','track','admin'];
 const ALIAS={about:'info',contact:'info',categories:'menu',blog:'home',how:'home'};
 function route(){
- let v=location.hash.slice(1);v=ALIAS[v]||v;if(!VIEWS.includes(v))v='home';
+ let v=location.hash.slice(1);if(v==='main'){$('#main').focus();return}v=ALIAS[v]||v;if(!VIEWS.includes(v))v='home';
  $$('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
  $$('nav.main a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+v));
  $('#nav').classList.remove('open');$('#burger').setAttribute('aria-expanded','false');if(dlg.open)closeDlg();
- ({home:renderHome,menu:renderMenu,cart:renderCart,checkout:renderCheckout,track:renderTrack,admin:renderAdmin}[v]||(()=>{}))();
- if(location.hash==='#how')$('#how').scrollIntoView();else window.scrollTo(0,0);
+ ({home:renderHome,menu:()=>renderMenu(1),cart:renderCart,checkout:renderCheckout,track:renderTrack,admin:renderAdmin}[v]||(()=>{}))();
+ const F=window.FX;if(location.hash==='#how'){F?F.scrollTo($('#how')):$('#how').scrollIntoView()}else{F?F.top():window.scrollTo(0,0)}
+ F?.route(v);
 }
+if('scrollRestoration' in history)history.scrollRestoration='manual';
 addEventListener('hashchange',route);
 function setLang(l){lang=l;LI=LANGS.indexOf(l);sv('cp_lang',l);applyStatic();const y=scrollY;route();scrollTo(0,y)}
 
@@ -1169,15 +1190,15 @@ document.addEventListener('click',e=>{
  if(d.open)openItem(d.open);
  else if(d.add){const x=byId(d.add);addLine(x.id,[],'',1,x.p)}
  else if(d.cat!==undefined){S.cat=d.cat;S.q='';$('#q').value='';if(location.hash==='#menu')renderMenu();else location.hash='menu'}
- else if(d.chip!==undefined){S.cat=d.chip;renderMenu();window.scrollTo({top:0})}
+ else if(d.chip!==undefined){S.cat=d.chip;renderMenu(1);window.FX?window.FX.top():window.scrollTo({top:0})}
  else if(d.q){const l=cart[+d.q];l.q+=+d.d;if(l.q<1)cart.splice(+d.q,1);saveCart();renderCart()}
  else if(d.rm){cart.splice(+d.rm,1);saveCart();renderCart()}
  else if(d.copy){navigator.clipboard?.writeText(d.copy).then(()=>toast(t('copied')),()=>toast(d.copy))}
  else if(d.tab){tab=d.tab;renderAdmin()}
  else if(d.st){const [id,st]=d.st.split('|');orders=ld('cp_orders',orders);const o=orders.find(x=>x.id===id);if(o){o.status=st;sv('cp_orders',orders);if(st!=='cancel')tab=st;renderAdmin()}}
  else if(d.lang)setLang(d.lang);
- else if(b.id==='vegChip'){S.veg=!S.veg;renderMenu()}
- else if(b.id==='fClear'){Object.assign(S,{cat:'',veg:false,q:''});$('#q').value='';renderMenu()}
+ else if(b.id==='vegChip'){S.veg=!S.veg;renderMenu(1)}
+ else if(b.id==='fClear'){Object.assign(S,{cat:'',veg:false,q:''});$('#q').value='';renderMenu(1)}
  else if(b.id==='promoBtn'){const v=$('#promo').value.trim().toUpperCase();if(v===CFG.promo){promo=v;sv('cp_promo',v);renderCart()}else{$('#promoMsg').textContent=t('promo_bad')}}
  else if(b.id==='placeBtn'){e.preventDefault();placeOrder()}
  else if(b.id==='burger'){const o=$('#nav').classList.toggle('open');b.setAttribute('aria-expanded',o)}
@@ -1210,5 +1231,9 @@ try{if('serviceWorker' in navigator&&window.isSecureContext&&window.top===window
 applyStatic();saveCart();route();
 }
 </script>
+<script src="vendor/gsap.min.js"></script>
+<script src="vendor/ScrollTrigger.min.js"></script>
+<script src="vendor/lenis.min.js"></script>
+<script src="fx.js"></script>
 </body>
 </html>
